@@ -81,8 +81,21 @@ function content(){
   $('#text').textContent=notes
   next.textContent=voting()?'揭曉答案':current===28?'重新導覽':current===0?'開始導覽 →':'繼續 →'
 }
+let held=null
+function restart(){
+  held=null
+  arrived=performance.now()/1000
+  $('#freeze').textContent='暫停演示'
+}
+$('#again').onclick=restart
+$('#freeze').onclick=()=>{
+  const now=performance.now()/1000
+  if(held===null)held=now
+  else {arrived+=now-held;held=null}
+  $('#freeze').textContent=held===null?'暫停演示':'恢復演示'
+}
 function arrive(index){
-  current=index;flight=null;arrived=performance.now()/1000;revealed=false
+  current=index;flight=null;restart();revealed=false
   content()
   for(const b of document.querySelectorAll('button,select'))b.disabled=false
   back.disabled=$('#overview').disabled=current===0
@@ -98,11 +111,11 @@ function move(to){
 }
 function advance(){
   if(flight)return
-  if(voting()){revealed=true;content();return}
+  if(voting()){revealed=true;restart();content();return}
   move((current+1)%talk.length)
 }
 next.onclick=advance
-back.onclick=()=>{if(current===25&&revealed){revealed=false;content()}else move(current-1)}
+back.onclick=()=>{if(current===25&&revealed){revealed=false;restart();content()}else move(current-1)}
 route.onchange=()=>{route.blur();move(+route.value)}
 $('#overview').onclick=()=>move(0)
 function show(notes){
@@ -155,6 +168,9 @@ addEventListener('resize',resize)
 arrive(0)
 renderer.setAnimationLoop(now=>{
   if(flight)fly(now)
-  updates.forEach((update,i)=>update(now/1000,!flight&&zone(current)===i?cues[current]:null,now/1000-arrived,current+1))
+  if(held===null||flight){
+    const age=Math.max(0,now/1000-arrived)
+    updates.forEach((update,i)=>update(now/1000,!flight&&zone(current)===i?cues[current]:null,age,current+1,revealed,!!flight))
+  }
   renderer.render(scene,camera)
 })

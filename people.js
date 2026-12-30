@@ -123,15 +123,74 @@ export function researcher(T, index, color) {
     return {s,leg,arm,elbow}
   })
 
-  // One visit to the bench per cycle. Ease into turns before reaching for the samples.
-  function update(t, cue, age, mode, phase) {
+  // Props are parented to the wrist so they follow elbow and shoulder motion.
+  const hand=joint(limbs[0].elbow,0,-.224,0)
+  const tools={}
+  function tool(name,build){
+    const node=joint(hand,0,0,0)
+    sculpt(node,build)
+    tools[name]=node
+  }
+  tool('pointer',p=>{
+    p(block,ink,0,-.09,0,.045,.24,.045)
+    p(block,paper,0,-.29,0,.022,.3,.022)
+    p(ball,'#ff8b39',0,-.445,0,.075,.075,.075)
+  })
+  tool('card',p=>{
+    p(block,paper,0,-.115,0,.25,.26,.028)
+    p(block,color,0,-.19,.017,.22,.045,.008)
+    p(block,ink,0,-.105,.017,.17,.017,.008)
+  })
+  tool('stamp',p=>{
+    p(block,ink,0,-.072,0,.065,.2,.065)
+    p(block,'#ce553a',0,-.16,0,.16,.06,.17)
+  })
+  tool('lens',p=>{
+    p(block,'#e0a546',0,-.08,0,.043,.19,.043)
+    p(lens,'#e0a546',0,-.29,0,1.65,1.65,1.65)
+  })
+  tool('chip',p=>{
+    p(block,ink,0,-.075,0,.19,.185,.038)
+    for(const d of [-1,1]){
+      p(block,'#47d7bb',0,-.08,d*.024,.11,.11,.02)
+      for(let j=-2;j<3;j++)p(block,'#fda83d',j*.036,-.075+d*.105,0,.016,.048,.02)
+    }
+  })
+  // A telescoping pointer follows the actual mark on the instrument.
+  const stick=tools.pointer
+  const direction=new T.Vector3(0,-1,0)
+  const tip=new T.Vector3()
+  function aim(page,age){
+    const t=age%8, side=t<4?-1:1
+    const ease=(a,b)=>{const v=Math.max(0,Math.min(1,(t-a)/(b-a)));return v*v*(3-2*v)}
+    const u=t%4
+    switch(page){
+      case 17:tip.set(side*.68,1.49,.31);break
+      case 21:{
+        const id=t<1.42?3:t<2.7?4:t<4?9:1
+        tip.set(-.666+(id-1)*.164,1.58,.25)
+        break
+      }
+      case 24:tip.set(-.6+Math.min(1,u/2.25)*(side<0?1.15:.64),side<0?1.786:1.446,.27);break
+      case 25:tip.set((Math.floor(t/2)-1.5)*.66,1.25,.385);break
+      case 8:tip.set(side<0?-.54:.61,side<0?1.81:1.45,.39);break
+      case 12:tip.set(side*.66,1.45,.45);break
+      default:tip.set(-.65+1.3*ease(3,4),1.53,.36)
+    }
+    root.parent.localToWorld(tip)
+    hand.worldToLocal(tip)
+    const reach=tip.length()
+    stick.quaternion.setFromUnitVectors(direction,tip.normalize())
+    stick.scale.y=reach/.445
+  }
+  function update(t, cue, age, mode, phase, focus=0, greet=0, page=0) {
     const u = phase ?? 0
     function ramp(start, duration) {
       const f = Math.max(0,Math.min(1,(u-start)/duration))
       return f*f*(3-2*f)
     }
-    const travel = ramp(1,1.6) - ramp(10,1.6)
-    const work = ramp(2.68,.7) - ramp(8.7,.7)
+    const travel = (ramp(1,1.6) - ramp(10,1.6))*(1-focus)*(1-greet)
+    const work = (ramp(2.68,.7) - ramp(8.7,.7))*(1-focus)*(1-greet)
     const facing = ramp(.3,.7) - ramp(2.45,.7) - ramp(9.4,.7) + ramp(11.5,.8)
     const pace = Math.sin(travel*Math.PI)
     const step = Math.sin(travel*4*Math.PI)*pace
@@ -147,29 +206,48 @@ export function researcher(T, index, color) {
       arm.rotation.x = -s*step*.47 - work*(1.43 + .14*Math.sin(t*5+s))
       elbow.rotation.x = -.21 - work*(.46+.21*Math.sin(t*6+s))
     }
-    if(cue && work>0){
-      const present=work*Math.pow(Math.max(0,Math.sin(age*.92-2)),2)
-      root.rotation.y-=present*2.2
-      torso.rotation.x-=present*.13
-      const beat=Math.sin(age*2.2)
-      const side=beat>0?1:-1
-      head.rotation.y+=work*(mode==='listen'?-.45:beat*.38)
-      head.rotation.x-=work*.32
-      for(const {s,arm,elbow} of limbs){
-        if(mode==='listen' && s===1){
-          arm.rotation.z+=work*1.05
-          elbow.rotation.x-=work*1.38
-        }else if(mode==='scan'){
-          arm.rotation.x+=work*.32*Math.sin(age*5+s)
-          elbow.rotation.x+=work*.3*Math.cos(age*4+s)
-        }else if(s===side){
-          const point=work*Math.abs(beat)
-          arm.rotation.x-=point*.83
-          arm.rotation.z+=s*point*.38
-          elbow.rotation.x+=point*.4
-        }
-      }
+    for(const [key,item] of Object.entries(tools))item.visible=key===mode&&focus>.5
+    if(greet>0){
+      root.rotation.y*=1-greet
+      limbs[1].arm.rotation.z+=greet*(2.28+.29*Math.sin(t*5))
+      limbs[1].elbow.rotation.x=-.55*greet
+      head.rotation.x+=greet*.16*Math.sin(t*3)
     }
+    if(focus<=0)return
+    const beat=age*Math.PI/2
+    const pulse=Math.pow((1+Math.cos(beat))/2,4)
+    const sweep=Math.sin(beat*.5)
+    const turn=mode==='pointer'?0:Math.pow((1-Math.cos(beat))/2,3)
+    const action=age%8
+    const scan=page===19||page===22||page===27
+    const stride=scan ? .19*Math.sin((action-2)*Math.PI/4) : .09*sweep
+    const mix=(v,target)=>v+(target-v)*focus
+    root.position.x=mix(root.position.x,-1.47+stride)
+    root.position.z=mix(root.position.z,.84+.08*turn)
+    root.rotation.y=mix(root.rotation.y,2.11-1.54*turn)
+    hips.position.y+=focus*.022*Math.abs(Math.sin(beat*2))
+    torso.rotation.x=mix(torso.rotation.x,.04+.13*pulse)
+    head.rotation.x=mix(head.rotation.x,.075+.17*pulse)
+    head.rotation.y=mix(head.rotation.y,-.18*turn+.24*sweep)
+    for(const {s,arm,elbow,leg} of limbs){
+      const left=s<0
+      const reach=left?pulse:turn
+      let lift=left?1.18+.33*reach:.33+1.03*reach
+      let bend=left?.59:.39
+      let spread=.21+.16*reach
+      if(left){
+        if(mode==='listen'){lift=1.23;bend=1.66;spread=.56}
+        if(mode==='stamp'){lift=1.56-.46*pulse;bend=.43}
+        if(mode==='lens'){lift=1.32+.18*sweep;bend=.92}
+        if(mode==='pointer'){lift=1.26+.11*sweep;bend=.54;spread=.13}
+        if(mode==='card'||mode==='chip'){lift=1.13+.39*turn;bend=.76+.32*turn}
+      }
+      arm.rotation.x=mix(arm.rotation.x,-lift)
+      arm.rotation.z=mix(arm.rotation.z,s*spread)
+      elbow.rotation.x=mix(elbow.rotation.x,-bend)
+      leg.rotation.x=mix(leg.rotation.x,s*.14*Math.sin(beat*2))
+    }
+    if(stick.visible)aim(page,age)
   }
   update(0)
   return {root,update}

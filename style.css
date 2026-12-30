@@ -86,3 +86,9 @@ dialog::backdrop{background:#0a2625cc}
 #intro h1{margin:2px 0}
 @media(min-width:801px) and (max-height:700px){header{padding:10px 2vw}}
 @media(max-height:540px) and (orientation:landscape){#intro,#intro:has(#closing:not([hidden])){top:12%}#closing{font-size:11px}}
+
+.controls{display:flex;gap:5px;flex-wrap:wrap;margin-top:14px}
+.controls button,.controls #zoom{font-size:14px;padding:9px 11px;background:#e6f2ec;color:#10695c}
+.controls #freeze{background:#14695f;color:#fff}
+.controls button:hover{filter:brightness(.93)}
+@media(max-width:1100px){.controls button,.controls #zoom{font-size:13px;padding:8px}}

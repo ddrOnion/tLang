@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js'
 import { researcher } from './people.js'
 import { exhibit } from './exhibits.js'
+import { bench } from './bench.js'
 import { stations } from './stations.js'
 
 const cube = new T.BoxGeometry()
@@ -153,7 +154,10 @@ export function laboratory(scene){
     const desk=new T.Group()
     desk.position.y=1.02
     group.add(desk)
-    const animate=exhibit(T,i,color,desk)
+    const equipment=new T.Group()
+    desk.add(equipment)
+    const animate=exhibit(T,i,color,equipment)
+    const play=bench(desk)
     const person=researcher(T,i,color)
     group.add(person.root)
     person.root.position.y=.025
@@ -166,10 +170,27 @@ export function laboratory(scene){
     const face=new T.Mesh(new T.PlaneGeometry(3.25,.79),new T.MeshBasicMaterial({map}))
     display.add(face)
     const cursor=box(display,brass,0,-.39,.012,1.52,.045,.035)
-    let last=null,phase=i*3.7,time=0
-    return (t,cue,age,page)=>{
-      const mode=i===2?'listen':[4,5,9,18,19,20,23,24].includes(page)?'scan':'point'
-      if(cue && last!==cue){
+    const duties=[null,null,'card',null,'card','card','listen','lens','pointer','stamp',
+      'lens','card','pointer','stamp','lens','card','lens','pointer','card','stamp','chip',
+      'pointer','lens','chip','pointer','pointer','card','lens','stamp']
+    let last=null,phase=i*3.7,time=0,focus=0,greet=0
+    const beacon=new T.Group()
+    group.add(beacon)
+    const overviewNames=['逐字稿','比詞義','對錄音','找近義','找反例','查語料','分項評量','查例句','訓練']
+    const tile=texture(384,128,c=>{
+      c.fillStyle=color;c.fillRect(0,0,384,128)
+      c.fillStyle='#fff';c.textAlign='center';c.font='bold 81px Microsoft JhengHei,sans-serif'
+      c.fillText(overviewNames[i],192,93,350)
+    })
+    const label=new T.Sprite(new T.SpriteMaterial({map:tile,depthTest:false}))
+    label.scale.set(3.35,1.12,1)
+    label.renderOrder=10
+    beacon.add(label)
+    return (t,cue,age,page,revealed,flying)=>{
+      const mode=duties[page]
+      const key=cue?page+(revealed?100:0):0
+      if(cue && last!==key){
+        const pair=page===26&&revealed?['A · 原模型','B · 單輪 CPT']:[cue[2],cue[3]]
         const c=map.image.getContext('2d')
         c.fillStyle='#fffbee';c.fillRect(0,0,1024,256)
         c.fillStyle=color;c.fillRect(0,0,1024,86)
@@ -177,17 +198,29 @@ export function laboratory(scene){
         c.fillStyle='white';c.font='bold 51px Microsoft JhengHei, sans-serif'
         c.fillText('P'+page+'   /   '+cue[1],512,61)
         c.fillStyle='#163f39';c.font='bold 64px Microsoft JhengHei,sans-serif'
-        c.fillText(cue[2],258,191,466);c.fillText(cue[3],766,191,466)
+        c.fillText(pair[0],258,191,466);c.fillText(pair[1],766,191,466)
         c.fillStyle='#bfd2c8';c.fillRect(510,106,4,125)
         map.needsUpdate=true
       }
-      last=cue
+      last=key
       display.visible=!!cue
-      cursor.position.x=Math.tanh(Math.sin(age*2.2)*4)*.8
+      cursor.position.x=-Math.tanh(Math.sin(age*Math.PI/4)*5)*.8
       const dt=Math.min(.1,t-time);time=t
       if(!cue || phase<4 || phase>8)phase=(phase+dt*(cue?2:1))%15
-      person.update(t,cue,age,mode,phase)
-      animate(t)
+      const intro=!flying&&[1,3,29].includes(page)
+      const spotlight=page===3&&i<6
+      const active=spotlight&&Math.floor(age/1.8)%6===i
+      beacon.visible=intro&&(spotlight||page===1&&i===8)
+      beacon.position.y=2.35+(active ? .45 : 0)
+      label.material.opacity=active||page===1?1:.78
+      const approach=(v,goal)=>T.MathUtils.clamp(goal,v-dt*1.9,v+dt*1.9)
+      focus=approach(focus,cue?1:0)
+      greet=approach(greet,intro&&(page===29||active||page===1&&i===8)?1:0)
+      person.update(t,cue,age,mode,phase,focus,greet,page)
+      const field=page>=4&&page<=9
+      equipment.visible=!cue||field
+      play(cue?page:0,age,revealed)
+      if(equipment.visible)animate(cue?age:t)
     }
   })
 }
