@@ -89,7 +89,7 @@ export function training(page,kit){
     box(-.74,.552,.202,.052,.123,.042,ink)
     tag('98.82%',-.74,.405,.186,.85,.187,blue)
     plaque('＋',-.005,.59,.209,.245,.23,ink)
-    tray(.731,1.193,'LoRA 更新',teal)
+    tray(.731,1.193,'A 縮小 · B 展開',teal)
     const grids=[.47,.984].map((x,i)=>{
       const g=group(x,.56,-.04)
       box(0,0,0,.45,.453,.142,ink,g)
