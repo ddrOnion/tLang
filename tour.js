@@ -76,7 +76,7 @@ function content(){
     $('#story').textContent=current===25 && revealed?'A 是原模型，接著出了考題。B 經單輪 CPT，接出「放進 production」，卻突然談起資料表。誰提過資料表？口吻和依據要分開評。':cue[4]
     article.scrollTop=0
   }
-  $('#page').src='slides/'+(voting()?'vote':current+1)+'.webp'
+  if(!slideMode() || slideTarget===current)displayPage(current)
   $('#heading').textContent=label+'　'+title
   $('#text').textContent=notes
   next.textContent=voting()?'揭曉答案':current===28?'重新導覽':current===0?'開始導覽 →':'繼續 →'
@@ -100,13 +100,16 @@ function arrive(index){
   for(const b of document.querySelectorAll('button,select'))b.disabled=false
   back.disabled=$('#overview').disabled=current===0
 }
+function slideMode(){
+  return viewer.open && !$('#page').hidden
+}
 function move(to){
   if(flight||current===to||!talk[to])return
-  viewer.close()
+  if(!slideMode())viewer.close()
   const same=zone(to)===zone(current)
   flight={to,start:performance.now(),duration:same?1050:overview(current)||overview(to)?2800:2200}
   $('#intro').hidden=article.hidden=true
-  for(const b of document.querySelectorAll('button:not(#full),select')) b.disabled=true
+  for(const b of document.querySelectorAll('button:not(#full):not(#close),select')) b.disabled=true
   next.textContent='移動中…'
 }
 function advance(){
@@ -118,10 +121,27 @@ next.onclick=advance
 back.onclick=()=>{if(current===25&&revealed){revealed=false;restart();content()}else move(current-1)}
 route.onchange=()=>{route.blur();move(+route.value)}
 $('#overview').onclick=()=>move(0)
+// The slide can change immediately while the uninterrupted camera catches up.
+let slideTarget=0
+function displayPage(i){
+  const file=i===25 && (i!==current || !revealed || flight)?'vote':i+1
+  $('#page').src='slides/'+file+'.webp'
+  $('#page').alt='P'+(i+1)+' '+talk[i][0]
+}
+function changePage(i){
+  if(!talk[i])return
+  slideTarget=i
+  displayPage(i)
+  viewer.scrollTop=0
+  if(flight)flight.follow=i
+  else move(i)
+}
 function show(notes){
+  slideTarget=flight?.follow ?? flight?.to ?? current
+  if(!notes)displayPage(slideTarget)
   $('#page').hidden=notes
   $('#speech').hidden=!notes
-  viewer.showModal()
+  if(!viewer.open)viewer.showModal()
   viewer.scrollTop=0
 }
 $('#slide').onclick=$('#zoom').onclick=()=>show(false)
@@ -132,17 +152,31 @@ $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docu
 addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
   if(e.target.matches('select'))return
+  if(['ArrowDown','Enter','NumpadEnter'].includes(e.code)){
+    e.preventDefault()
+    if(!slideMode())show(false)
+    return
+  }
+  if(slideMode() && ['ArrowLeft','ArrowRight'].includes(e.code)){
+    e.preventDefault()
+    changePage(slideTarget+(e.code==='ArrowRight'?1:-1))
+    return
+  }
   if(e.code==='KeyS'&&!flight){viewer.open?viewer.close():show(false);return}
   if(viewer.open){
-    if(voting()&&!$('#page').hidden&&['ArrowRight','Space'].includes(e.code)){e.preventDefault();advance()}
+    if(slideMode()&&e.code==='Space'){e.preventDefault();if(!flight&&voting())advance()}
+    return
+  }
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
+    e.preventDefault()
+    move(current+(e.code==='ArrowRight'?1:-1))
     return
   }
   if(e.code==='Space'&&e.target.matches('button:focus-visible'))return
-  if(['ArrowRight','Space'].includes(e.code)){
+  if(e.code==='Space'){
     e.preventDefault()
     next.click()
   }
-  if(e.code==='ArrowLeft')back.click()
   if(e.code==='Home')$('#overview').click()
 })
 function fly(now){
@@ -161,7 +195,11 @@ function fly(now){
     eye.add(arc)
   }
   draw({eye,look,fov:T.MathUtils.lerp(a.fov,b.fov,f)},T.MathUtils.lerp(shift(current),shift(to),f))
-  if(u===1)arrive(to)
+  if(u===1){
+    const follow=flight.follow
+    arrive(to)
+    if(follow!==undefined)move(follow)
+  }
 }
 resize()
 addEventListener('resize',resize)
