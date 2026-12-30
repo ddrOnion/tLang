@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+body{margin:0;color:#173d39;background:radial-gradient(ellipse at 53% 42%,#fffff8,#e1ece7);font:16px system-ui,"Microsoft JhengHei",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;z-index:-1}
+header,.brand,nav,footer,#route{display:flex;align-items:center}
+header{justify-content:space-between;padding:22px 3vw;background:linear-gradient(#f5faf6ed,transparent)}
+.brand{font:bold 27px Georgia;gap:13px}
+.brand span{border-left:1px solid #adc1ba;padding-left:14px;font:bold 15px system-ui;letter-spacing:2px}
+i{background:repeating-linear-gradient(90deg,#147968 0 4px,transparent 4px 7px);width:32px;height:30px;clip-path:polygon(0 36%,20% 36%,20% 13%,42% 13%,42% 0,61% 0,61% 23%,81% 23%,81% 40%,100% 40%,100% 60%,81% 60%,81% 77%,61% 77%,61% 100%,42% 100%,42% 87%,20% 87%,20% 64%,0 64%)}
+button{border:0;border-radius:50px;color:inherit;cursor:pointer;font:600 15px system-ui;padding:11px 18px;background:transparent}
+nav,footer,article{background:#fffff9f5;box-shadow:0 6px 32px #1835341a;border:1px solid white;border-radius:40px}
+#full{font-size:21px;padding:6px 16px}
+button:hover,summary:hover{background:#d9ebe4}
+button:disabled{opacity:.45;cursor:default}
+#intro{position:absolute;top:9%;width:100%;text-align:center}
+small,summary{font-weight:bold;color:#137569;letter-spacing:1.5px}
+h1{font-size:clamp(24px,2.6vw,46px);margin:5px 0;letter-spacing:.05em}
+article{position:absolute;top:49%;transform:translateY(-50%);left:3%;width:min(30%,410px);border-radius:22px;padding:clamp(18px,2vw,34px);max-height:68dvh;overflow:auto}
+h2{font-size:clamp(23px,2.1vw,35px);margin:10px 0}
+p{line-height:1.75;margin:10px 0;font-size:clamp(16px,1.23vw,21px)}
+details{border-top:1px solid #d6e2df;padding-top:14px;margin-top:20px}
+summary{cursor:pointer;font-size:14px}
+#notes{font-size:16px}
+footer{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);padding:7px;gap:15px;white-space:nowrap}
+#next{background:#10695c;color:white;padding:14px 25px}
+#next:hover{background:#08483f}
+#back{font-size:20px}
+#route button{padding:0;width:32px;height:32px;font-size:14px}
+#route .active{background:#d0e8df;color:#075d50}
+@media(max-width:800px),(orientation:portrait){
+header{padding:12px} .brand{font-size:21px;gap:6px}.brand span{padding-left:6px;font-size:12px}
+nav button,#full{padding:7px 10px}
+#intro{top:14%}
+footer{gap:4px;bottom:2%;padding:5px}
+#route button{width:5.6vw;max-width:30px;font-size:12px}
+#next,#back{padding:10px;font-size:14px}
+article{width:94%;top:auto;bottom:12%;max-height:34dvh;transform:none;padding:14px 18px}
+h2,p,details{margin:4px 0}details{padding-top:6px}p{line-height:1.45}
+}
+@media(min-width:801px) and (orientation:landscape){
+ article{width:min(27%,390px);left:2.3%}
+}
+#closing{font-size:clamp(14px,1.25vw,20px);padding:0 6vw}
+#intro:has(#closing:not([hidden])){top:8%}
+@media(max-width:560px){
+ #intro:has(#closing:not([hidden])){top:12%}
+ h1{padding:0 16px}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #intro,#intro:has(#closing:not([hidden])){top:2%}
+ header{padding:6px 10px}
+ .brand span, #intro small{display:none}
+ h1{font-size:19px}
+ #closing{max-width:65%;margin:auto;font-size:12px}
+ footer{bottom:1%;transform:translateX(-50%) scale(.8)}
+ article{top:47%;width:37%;max-height:62dvh}
+}

@@ -1,0 +1,165 @@
+import * as T from './three.module.min.js'
+import { researcher } from './people.js'
+import { exhibit } from './exhibits.js'
+import { stations } from './stations.js'
+
+const cube = new T.BoxGeometry()
+const paints = new Map()
+const cream = '#fff3d8', oak = '#bd8051', pine = '#214948', brass = '#da9a41'
+
+function mesh(parent,geometry,color,x,y,z){
+  if(!paints.has(color)) paints.set(color,new T.MeshStandardMaterial({color}))
+  const m = new T.Mesh(geometry,paints.get(color))
+  m.position.set(x,y,z)
+  m.castShadow = m.receiveShadow = true
+  parent.add(m)
+  return m
+}
+function box(parent,color,x,y,z,w,h,d){
+  const m=mesh(parent,cube,color,x,y,z)
+  m.scale.set(w,h,d)
+  return m
+}
+function cylinder(parent,color,x,y,z,r,h,base=r){
+  return mesh(parent,new T.CylinderGeometry(r,base,h,32),color,x,y,z)
+}
+
+function texture(w,h,draw){
+  const canvas=document.createElement('canvas')
+  canvas.width=w
+  canvas.height=h
+  draw(canvas.getContext('2d'))
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=4
+  return map
+}
+function sign(parent,x,y,z,w,h,bg,fg,label){
+  const map=texture(1024,256,c=>{
+    c.fillStyle=bg
+    c.fillRect(0,0,1024,256)
+    c.fillStyle=fg
+    c.font='bold 108px "Microsoft JhengHei",sans-serif'
+    c.textAlign='center'
+    c.fillText(label,512,164,966)
+  })
+  const plane=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}))
+  plane.position.set(x,y,z)
+  parent.add(plane)
+}
+function plant(parent,x,z,size){
+  const pot=new T.Group()
+  parent.add(pot)
+  pot.position.set(x,0,z)
+  pot.scale.setScalar(size)
+  cylinder(pot,'#ce7852',0,.27,0,.34,.54,.24)
+  cylinder(pot,'#753e28',0,.54,0,.31,.02)
+  for(let i=0;i<12;i++){
+    const angle=2.4*i,r=.15+i*.03
+    const leaf=mesh(pot,new T.SphereGeometry(1,8,6),['#487441','#28614e','#88a94d'][i%3],
+      r*Math.sin(angle),1.34-i*.045,r*Math.cos(angle))
+    leaf.scale.set(.16,.65-i*.02,.085)
+    leaf.rotation.order='YXZ'
+    leaf.rotation.set(.16+i*.12,angle,0)
+  }
+}
+function bookcase(parent,x,z,angle){
+  const shelf=new T.Group()
+  parent.add(shelf)
+  shelf.position.set(x,0,z)
+  shelf.rotation.y=angle
+  box(shelf,oak,0,1,0,1.65,2,.38)
+  for(let row=0;row<4;row++){
+    box(shelf,cream,0,.08+row*.48,.12,1.73,.07,.45)
+    for(let i=0;i<10;i++){
+      const h=.26+.12*Math.abs(Math.cos(i+row))
+      const color=[pine,'#b35636',cream,'#688e92',brass][(i*3+row)%5]
+      box(shelf,color,-.7+i*.155,.12+row*.48+h/2,.25,.138,h,.18)
+    }
+  }
+}
+function building(scene){
+  box(scene,pine,0,-.29,0,18.16,.44,14.86)
+  const wood=texture(2048,1672,c=>{
+    for(let j=0;j<46;j++){
+      for(let i=-1;i<9;i++){
+        const x=i*256+(j%3)*85, y=j*37
+        c.fillStyle=['#eac79d','#eac395','#eacaa6','#f2d2a7','#edc69d'][(i+2+j*3)%5]
+        c.fillRect(x,y,256,37)
+        c.strokeStyle='#975c3433'
+        c.strokeRect(x,y,256,37)
+        c.fillStyle='#975c3410'
+        for(let k=0;k<6;k++) c.fillRect(x+k*19,y+((k*7+j)%36),128,1)
+      }
+    }
+  })
+  const floor=box(scene,cream,0,-.04,0,18,.08,14.7)
+  floor.material=new T.MeshStandardMaterial({map:wood})
+  const shadow=texture(128,128,c=>{
+    const g=c.createRadialGradient(64,64,0,64,64,64)
+    g.addColorStop(0,'#152e2c77')
+    g.addColorStop(1,'#152e2c00')
+    c.fillStyle=g
+    c.fillRect(0,0,128,128)
+  })
+  const base=new T.Mesh(new T.PlaneGeometry(28,23),new T.MeshBasicMaterial({map:shadow,transparent:true}))
+  base.rotation.x=-Math.PI/2
+  base.position.y=-.54
+  scene.add(base)
+  box(scene,'#c9ded3',0,1.75,-7.34,18,.0+3.5,.16)
+  box(scene,pine,0,3.53,-7.34,18.2,.12,.24)
+  for(const side of [-1,1]){
+    box(scene,pine,side*8.94,.37,0,.15,.74,14.7)
+    box(scene,oak,side*8.94,.78,0,.2,.08,14.7)
+    for(const z of [-3.2,3.2]) bookcase(scene,side*8.54,z,-side*Math.PI/2)
+    for(const z of [-6.6,6.55]) plant(scene,side*8.12,z,1.16)
+    for(const z of [-2.45,2.45]) plant(scene,side*3.25,z,.94)
+    box(scene,pine,side*5.25,.24,7.28,7.5,.48,.14)
+    box(scene,oak,side*5.25,.51,7.28,7.5,.06,.18)
+    for(const x of [3,6]){
+      const cx=side*x
+      box(scene,'#97c8ca',cx,2,-7.23,2.76,2.38,.08)
+      for(const off of [-1.4,0,1.4]) box(scene,cream,cx+off,2,-7.13,.09,2.53,.14)
+      for(const y of [.8,2.55,3.2])box(scene,cream,cx,y,-7.13,2.88,.09,.14)
+      box(scene,oak,cx,.77,-7.08,2.98,.1,.33)
+    }
+    for(let j=0;j<9;j++)box(scene,oak,side*(7.54+j*.16),1.75,-7.2,.075,3.5,.17)
+  }
+  box(scene,pine,0,2.75,-7.19,3.05,1,.15)
+  sign(scene,0,2.75,-7.1,2.86,.78,pine,cream,'tLang   語言研究所')
+  for(const x of [-3,3])for(const z of [-6.5,6.5])plant(scene,x,z,.8)
+}
+
+export function laboratory(scene){
+  building(scene)
+  return stations.map(([x,z,angle,color,title],i)=>{
+    const group=new T.Group()
+    group.position.set(x,0,z)
+    group.rotation.y=angle
+    scene.add(group)
+    const rug=box(group,color,0,.012,.26,4.35,.023,2.98)
+    rug.receiveShadow=true
+    for(const side of [-1,1]){
+      box(group,cream,0,.026,.26+side*1.39,4.15,.006,.018)
+      box(group,cream,side*2.065,.026,.26,.018,.006,2.8)
+      box(group,pine,side*1.15,.47,0,.16,.91,1.02)
+      box(group,brass,side*1.15,.1,0,.22,.08,1.1)
+    }
+    box(group,oak,0,.9,0,2.85,.16,1.25)
+    box(group,cream,0,.99,0,2.9,.06,1.29)
+    box(group,pine,0,.66,.5,2.34,.35,.14)
+    box(group,brass,0,.47,.56,2.34,.03,.06)
+    sign(group,0,.67,.58,1.87,.36,pine,'#ffffff','0'+(i+1)+'   '+title)
+    const desk=new T.Group()
+    desk.position.y=1.02
+    group.add(desk)
+    const animate=exhibit(T,i,color,desk)
+    const person=researcher(T,i,color)
+    group.add(person.root)
+    person.root.position.y=.025
+    return t=>{
+      person.update(t)
+      animate(t)
+    }
+  })
+}
