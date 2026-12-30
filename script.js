@@ -9,63 +9,63 @@ export const talk=[
   ],
   [
     "智慧代理的六項工作",
-    "智慧代理能根據研究者交代的目標，在授權範圍內選用工具，並把結果連回原始資料。語料就是拿來研究的錄音、逐字稿或文本。\n\n〔指向六項工作〕先把資料和人對上，再找可以比較的用例，最後檢查解釋和資料是否可靠。接下來六頁都是研究情境示範。請留意每一步還有哪些判斷要由人做。\n\n剛才傳訊息的人叫 A。另一份訪談也有一個 A，可以合併嗎？"
+    "智慧代理能根據研究者交代的目標，在授權範圍內選用工具，並把結果連回原始資料。語料就是拿來研究的錄音、逐字稿或文本。\n\n〔指向六項工作〕先把資料和人對上，再找可以比較的用例，最後檢查解釋和資料是否可靠。接下來六頁都是研究情境示範。請留意每一步還有哪些判斷要由人做。\n\n剛才傳訊息的人叫 A。另一份訪談也有一個 A，可以合併嗎？\n\n研究背景｜六項工作是演講設計。ReAct 提供依任務使用工具的方法背景。\nYao et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. ICLR. https://arxiv.org/abs/2210.03629"
   ],
   [
     "整理逐字稿",
-    "兩份逐字稿都用 A，可能只是各自把第一位講者叫作 A。請代理列出場次、匿名代碼和行號。只在對照表能確認身分時才合併。\n\n有了可追溯的例句，如果目標語言的詞典裡還沒有這個詞，能不能借用別的語言的解釋？"
+    "兩份逐字稿都用 A，可能只是各自把第一位講者叫作 A。請代理列出場次、匿名代碼和行號。只在對照表能確認身分時才合併。\n\n有了可追溯的例句，如果目標語言的詞典裡還沒有這個詞，能不能借用別的語言的解釋？\n\n研究背景｜兩篇討論文字標註，不能證明能辨認跨場次的同一人。保留人工核對。\nTan et al. (2024). Large Language Models for Data Annotation and Synthesis: A Survey. EMNLP. https://aclanthology.org/2024.emnlp-main.54/\nGilardi et al. (2023). ChatGPT outperforms crowd workers for text-annotation tasks. PNAS. https://pubmed.ncbi.nlm.nih.gov/37463210/"
   ],
   [
     "比對跨語言詞義",
-    "近緣語言指有親屬關係的語言。詞形相近可以提供搜尋線索，詞義還要另外驗證。請代理把兩邊例句排在一起，再請熟悉當地用法的人說明，換到哪種場合就不能這樣說。\n\n有時候差別連文字都看不出來。請聽我把同一句話念兩次。"
+    "近緣語言指有親屬關係的語言。詞形相近可以提供搜尋線索，詞義還要另外驗證。請代理把兩邊例句排在一起，再請熟悉當地用法的人說明，換到哪種場合就不能這樣說。\n\n有時候差別連文字都看不出來。請聽我把同一句話念兩次。\n\n研究背景｜MTOB 使用文法書做翻譯，MAD-X 研究跨語言遷移。借用近緣語言詞典是教學情境。\nTanzer et al. (2024). A Benchmark for Learning to Translate a New Language from One Grammar Book. ICLR. https://arxiv.org/abs/2309.16575\nPfeiffer et al. (2020). MAD-X: An Adapter-Based Framework for Multi-Task Cross-Lingual Transfer. EMNLP. https://aclanthology.org/2020.emnlp-main.617/"
   ],
   [
     "對齊錄音與逐字稿",
-    "〔一次平讀「先 hold 住」，一次在「先」後停頓〕字一樣，你聽起來一樣嗎？先把停頓的位置標在時間軸上，再聽前後幾秒。不能只憑一次停頓，就斷定說話者有顧慮。\n\n如果同一個意思根本沒用到 hold 這個字，又該怎麼找？"
+    "〔一次平讀「先 hold 住」，一次在「先」後停頓〕字一樣，你聽起來一樣嗎？先把停頓的位置標在時間軸上，再聽前後幾秒。不能只憑一次停頓，就斷定說話者有顧慮。\n\n如果同一個意思根本沒用到 hold 這個字，又該怎麼找？\n\n研究背景｜MMS、Whisper 支持語音辨識背景，另補 MFA 對齊文字與錄音。停頓的意義仍需人工確認。\nPratap et al. (2024). Scaling Speech Technology to 1,000+ Languages. JMLR. https://jmlr.org/papers/v25/23-1318.html\nRadford et al. (2023). Robust Speech Recognition via Large-Scale Weak Supervision. ICML. https://proceedings.mlr.press/v202/radford23a.html\nMcAuliffe et al. (2017). Montreal Forced Aligner: Trainable Text-Speech Alignment Using Kaldi. Interspeech. https://www.isca-archive.org/interspeech_2017/mcauliffe17_interspeech.html"
   ],
   [
     "搜尋相近說法",
-    "只搜 hold，找不到「我們先緩緩」。語意檢索讓我們按意思找候選句，卻也可能把「穩住場面」一起帶回來。把搜尋方式遮起來，請人讀上下文，再看哪種方法漏了什麼、多收了什麼。\n\n手上有了一批看似相近的句子，就能說 hold 住都等於暫緩嗎？"
+    "只搜 hold，找不到「我們先緩緩」。語意檢索讓我們按意思找候選句，卻也可能把「穩住場面」一起帶回來。把搜尋方式遮起來，請人讀上下文，再看哪種方法漏了什麼、多收了什麼。\n\n手上有了一批看似相近的句子，就能說 hold 住都等於暫緩嗎？\n\n研究背景｜改以 Sentence-BERT 說明語意相似，MIRACL 說明多語檢索。RAG 的生成步驟留到 P14–16。\nReimers & Gurevych (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. EMNLP-IJCNLP. https://aclanthology.org/D19-1410/\nZhang et al. (2023). MIRACL: A Multilingual Retrieval Dataset Covering 18 Diverse Languages. TACL. https://aclanthology.org/2023.tacl-1.63/"
   ],
   [
     "提出假設與反例",
-    "〔先念「這個提案先 hold 住」，再念「台上快亂了，你先 hold 住場面」〕第二句要對方停下來，還是趕快做點事？\n\n這是為了解釋差異而造的例句。要檢驗假設，得回到自然對話，檢查動作對象和情境。假如搜尋結果中，同一句出現了五次，算幾個證據？"
+    "〔先念「這個提案先 hold 住」，再念「台上快亂了，你先 hold 住場面」〕第二句要對方停下來，還是趕快做點事？\n\n這是為了解釋差異而造的例句。要檢驗假設，得回到自然對話，檢查動作對象和情境。假如搜尋結果中，同一句出現了五次，算幾個證據？\n\n研究背景｜更正 Zhou 的發表場次為 NLP4Science 工作坊。Qiu 探討假設修正。兩句 hold 住均為教學例句。\nZhou et al. (2024). Hypothesis Generation with Large Language Models. NLP4Science Workshop. https://aclanthology.org/2024.nlp4science-1.10/\nQiu et al. (2024). Phenomenal Yet Puzzling: Testing Inductive Reasoning Capabilities of Language Models with Hypothesis Refinement. ICLR. https://arxiv.org/abs/2310.08559"
   ],
   [
     "語料檢查",
-    "同一段錄音匯入五次，和五位受訪者各說一次，意義不同。請代理按研究者訂的規則寫檢查程式，列出可疑紀錄。研究者再核對來源、版本和授權，決定能不能用。\n\n資料整理好了，是不是就能回答任何問題？請看下一個例子。"
+    "同一段錄音匯入五次，和五位受訪者各說一次，意義不同。請代理按研究者訂的規則寫檢查程式，列出可疑紀錄。研究者再核對來源、版本和授權，決定能不能用。\n\n資料整理好了，是不是就能回答任何問題？請看下一個例子。\n\n研究背景｜兩篇支持資料來源、組成與使用紀錄。重複檢查流程是本講示範。\nBender & Friedman (2018). Data Statements for Natural Language Processing: Toward Mitigating System Bias and Enabling Better Science. TACL. https://aclanthology.org/Q18-1041/\nGebru et al. (2021). Datasheets for Datasets. Communications of the ACM. https://doi.org/10.1145/3458723"
   ],
   [
     "研究缺少哪些證據",
-    "假設有一萬句職場對話，夠不夠比較不同世代的用法？〔停三秒〕如果錄音全來自二十多歲的同事，整理得再好，也聽不到其他世代的聲音。\n\n資源夠不夠，取決於研究任務。可能缺錄音、缺能核對的標註，或缺一批獨立的測試資料。缺哪一種，補法就不同。模型也不能替缺席的人說話。\n\n如果已有一些獲准使用的例句，可以借用現有模型的能力嗎？"
+    "假設有一萬句職場對話，夠不夠比較不同世代的用法？〔停三秒〕如果錄音全來自二十多歲的同事，整理得再好，也聽不到其他世代的聲音。\n\n資源夠不夠，取決於研究任務。可能缺錄音、缺能核對的標註，或缺一批獨立的測試資料。缺哪一種，補法就不同。模型也不能替缺席的人說話。\n\n如果已有一些獲准使用的例句，可以借用現有模型的能力嗎？\n\n研究背景｜補全 Joshi 題名，Bird 用於社群參與。世代與一萬句是設問。\nJoshi et al. (2020). The State and Fate of Linguistic Diversity and Inclusion in the NLP World. ACL. https://aclanthology.org/2020.acl-main.560/\nBird (2020). Decolonising Speech and Language Technology. COLING. https://aclanthology.org/2020.coling-main.313/"
   ],
   [
     "遷移學習",
-    "〔指向書和例句卡〕書代表模型先前學過的語言材料，卡片代表研究者手上的在地用例。把先前學到的能力用在新的語言或任務上，就是遷移學習的基本想法。\n\n「提案」和「場面」換了，hold 住的意思也跟著換了。先試現有模型，不必一開始就重新訓練。\n\n方法背景　Pan & Yang（2010），A Survey on Transfer Learning。"
+    "〔指向書和例句卡〕書代表模型先前學過的語言材料，卡片代表研究者手上的在地用例。把先前學到的能力用在新的語言或任務上，就是遷移學習的基本想法。\n\n「提案」和「場面」換了，hold 住的意思也跟著換了。先試現有模型，不必一開始就重新訓練。\n\n研究背景｜遷移學習概念依 Pan 與 Yang。兩種用法為教學例句。\nPan & Yang (2010). A Survey on Transfer Learning. IEEE TKDE. https://doi.org/10.1109/TKDE.2009.191"
   ],
   [
     "選擇方法",
-    "這頁是選方法的地圖。權重是影響模型作答的一組數值。左邊兩種做法只改模型眼前能參考的資料。少樣本提示給它示範，檢索增強生成讓它先查再答。\n\n右邊兩種要訓練參數。監督微調用標註答案教任務，持續預訓練讓模型從原文練習接下去。這四種做法可以搭配，沒有必須走完的順序。\n\n要知道有沒有改善，先留下一份什麼都還沒加的成績。"
+    "這頁是選方法的地圖。權重是影響模型作答的一組數值。左邊兩種做法只改模型眼前能參考的資料。少樣本提示給它示範，檢索增強生成讓它先查再答。\n\n右邊兩種要訓練參數。監督微調用標註答案教任務，持續預訓練讓模型從原文練習接下去。這四種做法可以搭配，沒有必須走完的順序。\n\n要知道有沒有改善，先留下一份什麼都還沒加的成績。\n\n研究背景｜區分推論時補資料與訓練參數。LoRA 是調整參數的方法。\nBrown et al. (2020). Language Models are Few-Shot Learners. NeurIPS. https://papers.nips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html\nLewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS. https://papers.nips.cc/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf\nOuyang et al. (2022). Training language models to follow instructions with human feedback. NeurIPS. https://papers.nips.cc/paper_files/paper/2022/file/b1efde53be364a73914f58805a001731-Paper-Conference.pdf\nGururangan et al. (2020). Don’t Stop Pretraining: Adapt Language Models to Domains and Tasks. ACL. https://aclanthology.org/2020.acl-main.740/\nHu et al. (2022). LoRA: Low-Rank Adaptation of Large Language Models. ICLR. https://arxiv.org/abs/2106.09685"
   ],
   [
     "基線量測",
     "基線就像起跑點。固定題目和評分方式，先記下原模型怎麼答。要挑範例或修改提示，另外準備練習題，最後的考題留著驗收。\n\n〔依次指三欄〕找得到詞，知道應該等主管同意，回覆卻寫「我馬上送」。如果只看前兩欄，這個問題就被藏起來了。這裡是教學示例。\n\n現在把開場那句補完整，看看後半句有沒有改變你的決定。"
   ],
   [
-    "晶晶體完整例句",
-    "〔念完整句〕看到「對方的 feedback 其實有點保留」，你會改成撤案嗎？哪幾個字表示這件事以後還可以繼續？\n\n圈詞時，人工可以要求完整圈出「hold 住」。後面實驗的自動計分比較寬鬆，只找到核心詞 hold 也可能得分。理解題看「等」和「再」的條件，生成題看回覆有沒有照做。錯例都是示範。\n\n如果問題出在分不清暫緩和撤案，或不認得 over，可以給模型不同的幫助。\n\n原題　jingjing_sft_lab/dataset/val_frozen.jsonl，JJ-VA-001。"
+    "先 hold 住，怎麼問 AI？",
+    "〔先問觀眾〕看到「有點保留」，你會直接撤案嗎？這是行動判讀，和 P22 五選一的立場評分不同。\n\n左欄先示範怎麼分類。右欄由檢索系統以「hold 住提案」「buy-in」查詞庫，把查回的內容連同問題送給模型。這裡用自編詞條模擬檢索結果。直接貼右欄只能示範生成步驟。\n\n少樣本提示｜可直接貼給 LLM\n請讀這則台灣職場訊息。列出混語詞，從「暫緩、撤案、資訊不足」選出下一步，引用原句說明理由，再用一句話回覆同事。不要推測說話者是否反對整份提案。\n請照這兩個例子判斷。\n「等法務確認再簽」→ 暫緩，因為仍有後續條件。\n「這案子取消，不再送審」→ 撤案，因為已明確終止。\n待判讀訊息　「這個 proposal 先 hold 住，等老闆 buy-in 再 push；現在硬上太 over，而且對方的 feedback 其實有點保留。」\n\nRAG｜檢索後送給 LLM 的完整文字\n請讀這則台灣職場訊息。列出混語詞，從「暫緩、撤案、資訊不足」選出下一步，引用原句說明理由，再用一句話回覆同事。不要推測說話者是否反對整份提案。\n以下是系統查回的詞庫內容。請比對上下文，列出採用的詞條編號。證據不足時請明說。\n[詞庫 01] hold 住提案：先暫停推進。\n[詞庫 02] buy-in：取得支持或認可。\n待判讀訊息　「這個 proposal 先 hold 住，等老闆 buy-in 再 push；現在硬上太 over，而且對方的 feedback 其實有點保留。」\n\n教學參考答案，非模型實測\n混語詞　proposal、hold 住、buy-in、push、over、feedback。\n行動　暫緩。「等老闆 buy-in 再 push」表示主管同意後仍可繼續。\n回覆　好，我先不送，等主管點頭再推。\nRAG 版另附 [詞庫 01、02]。\n\n請檢查辨識、理解、生成三項。漏掉「住」、把暫緩當撤案、回覆今天就送，分別錯在哪裡？人工可以要求完整圈出「hold 住」，後面實驗的自動計分只要找到核心詞 hold 也可能得分。下一頁再比較兩種方法適合什麼情況。\n\n研究背景｜原句取自 JJ-VA-001。補入兩套可貼給模型的提示。檢索資料為自編，答案為示範。\nBrown et al. (2020). Language Models are Few-Shot Learners. NeurIPS. https://papers.nips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html\nLewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS. https://papers.nips.cc/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf\n\n原題　jingjing_sft_lab/dataset/val_frozen.jsonl，JJ-VA-001。"
   ],
   [
     "少樣本提示與 RAG",
-    "請想像在帶一位新助理。要教分類，可以拿「等主管點頭」和「案子取消」做示範。要核對用法，可以先查詞庫，保留出處。\n\n少樣本提示著重示範怎麼回答，RAG 著重依當前問題找回資料。查回來的也可以是示範例句，兩種方法能一起用。下一頁把題目固定，看看兩邊實際提供了什麼。"
+    "剛才兩欄都問同一題。現在請想像在帶一位新助理。要教分類，可以拿「等主管點頭」和「案子取消」做示範。要核對用法，可以先查詞庫，保留出處。\n\n少樣本提示著重示範怎麼回答，RAG 著重依當前問題找回資料。查回來的也可以是示範例句，兩種方法能一起用。下一頁把題目固定，看看兩邊實際提供了什麼。\n\n研究背景｜以 Brown 取代 MTOB 作為少樣本提示依據。此處假設推論時不改權重，原始 RAG 論文亦涉及訓練。\nBrown et al. (2020). Language Models are Few-Shot Learners. NeurIPS. https://papers.nips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html\nLewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS. https://papers.nips.cc/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf"
   ],
   [
     "現在硬上太 over",
-    "〔請觀眾先用白話改寫〕「現在硬上太 over」，說的是反應太誇張，還是時機太早？前面那句「等老闆 buy-in」提供了線索。\n\n只給一種範例，模型可能照搬。詞庫若只比對字面，拼法一變也可能查不到。這頁比較作法，沒有測出哪個方法比較好。\n\n如果查到的資料和示範都合適，換幾道題仍犯同樣的錯，才值得討論訓練。"
+    "〔請觀眾先用白話改寫〕「現在硬上太 over」，說的是反應太誇張，還是時機太早？前面那句「等老闆 buy-in」提供了線索。\n\n只給一種範例，模型可能照搬。詞庫若只比對字面，拼法一變也可能查不到。這頁比較作法，沒有測出哪個方法比較好。\n\n如果查到的資料和示範都合適，換幾道題仍犯同樣的錯，才值得討論訓練。\n\n研究背景｜兩套提示改寫 over 的例子未實測，不能比較優劣。\nBrown et al. (2020). Language Models are Few-Shot Learners. NeurIPS. https://papers.nips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html\nLewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS. https://papers.nips.cc/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf"
   ],
   [
     "SFT 與 CPT",
-    "模型能解釋「太冒進」，卻未必能把整句歸到「暫緩觀望」。若研究者同意分類規則，可以用標好答案的對話做 SFT。若模型連這類對話都不熟，CPT 讓它逐步預測原文。模型一次處理的文字單位叫詞元，可能只是一個字或單字的一部分。\n\nSFT 和 CPT 說的是練什麼，LoRA 說的是訓練時改哪些參數。兩種訓練都能用 LoRA。先看只做 SFT 的實驗。"
+    "模型能解釋「太冒進」，卻未必能把整句歸到「暫緩觀望」。若研究者同意分類規則，可以用標好答案的對話做 SFT。若模型連這類對話都不熟，CPT 讓它逐步預測原文。模型一次處理的文字單位叫詞元，可能只是一個字或單字的一部分。\n\nSFT 和 CPT 說的是練什麼，LoRA 說的是訓練時改哪些參數。兩種訓練都能用 LoRA。先看只做 SFT 的實驗。\n\n研究背景｜以 Ouyang 的監督微調階段、Gururangan 的領域預訓練和 Hu 的 LoRA 說明三者差異。\nOuyang et al. (2022). Training language models to follow instructions with human feedback. NeurIPS. https://papers.nips.cc/paper_files/paper/2022/file/b1efde53be364a73914f58805a001731-Paper-Conference.pdf\nGururangan et al. (2020). Don’t Stop Pretraining: Adapt Language Models to Domains and Tasks. ACL. https://aclanthology.org/2020.acl-main.740/\nHu et al. (2022). LoRA: Low-Rank Adaptation of Large Language Models. ICLR. https://arxiv.org/abs/2106.09685"
   ],
   [
     "訓練與測試分組",
@@ -77,7 +77,7 @@ export const talk=[
   ],
   [
     "LoRA 如何學習",
-    "把原模型的計算結果保留下來，再加上一小份可調的修正量。這次 LoRA 在指定的層用兩個小矩陣，先縮到十六維再展開，所需的參數比直接調整整個矩陣少。\n\n分母是加上 LoRA 後的全部參數。所有原有權重都固定，新增參數占百分之一點一八。這是這次的設定。訓練時只對標註答案計算預測誤差，據此調整新增參數。「很忙」是假設的錯答。\n\n原模型立場答對九題。練完再考，能多答對幾題？\n\n來源　jingjing_sft_lab/train_lora_thor.py、results/train_metrics.json。"
+    "把原模型的計算結果保留下來，再加上一小份可調的修正量。這次 LoRA 在指定的層用兩個小矩陣，先縮到十六維再展開，所需的參數比直接調整整個矩陣少。\n\n分母是加上 LoRA 後的全部參數。所有原有權重都固定，新增參數占百分之一點一八。這是這次的設定。訓練時只對標註答案計算預測誤差，據此調整新增參數。「很忙」是假設的錯答。\n\n原模型立場答對九題。練完再考，能多答對幾題？\n\n來源　jingjing_sft_lab/train_lora_thor.py、results/train_metrics.json。\n\n研究背景｜矩陣方法參考 Hu。1.18% 為本地 train_metrics.json 的參數比例。\nHu et al. (2022). LoRA: Low-Rank Adaptation of Large Language Models. ICLR. https://arxiv.org/abs/2106.09685"
   ],
   [
     "單獨 SFT 的結果",
@@ -89,11 +89,11 @@ export const talk=[
   ],
   [
     "三階段設計",
-    "〔從第一列往下指〕這組從原模型重來，沒有沿用剛才答對十一題的模型。第一輪讀科技和產品，第二輪加入商務等文本，也複習十二篇科技文本。兩輪都混入通用文本。CPT 直接用接下來的原文當答案，不必逐句標立場。\n\n第三輪才用原來四十八筆標註對話做 SFT。每個階段都測同一批三十篇晶晶體文本和十二道立場題。另外二十篇通用文本只用來追蹤一般文本的預測表現。\n\n先暫停在這裡。下一頁借另一組單輪實驗解釋困惑度，之後再回到這張表的三個階段。\n\n來源　jingjing_cpt_lab/run_continual_pipeline.py、results/continual_3stage_results.json。"
+    "〔從第一列往下指〕這組從原模型重來，沒有沿用剛才答對十一題的模型。第一輪讀科技和產品，第二輪加入商務等文本，也複習十二篇科技文本。兩輪都混入通用文本。CPT 直接用接下來的原文當答案，不必逐句標立場。\n\n第三輪才用原來四十八筆標註對話做 SFT。每個階段都測同一批三十篇晶晶體文本和十二道立場題。另外二十篇通用文本只用來追蹤一般文本的預測表現。\n\n先暫停在這裡。下一頁借另一組單輪實驗解釋困惑度，之後再回到這張表的三個階段。\n\n來源　jingjing_cpt_lab/run_continual_pipeline.py、results/continual_3stage_results.json。\n\n研究背景｜三階段訓練依 run_continual_pipeline.py 和 continual_3stage_results.json，未接續 P21 的模型。\nGururangan et al. (2020). Don’t Stop Pretraining: Adapt Language Models to Domains and Tasks. ACL. https://aclanthology.org/2020.acl-main.740/\nOuyang et al. (2022). Training language models to follow instructions with human feedback. NeurIPS. https://papers.nips.cc/paper_files/paper/2022/file/b1efde53be364a73914f58805a001731-Paper-Conference.pdf"
   ],
   [
     "單輪 CPT 與困惑度",
-    "〔念到 executive 先停〕各位會接什麼？原文是 summary。即使還有其他合理接法，這個指標只看模型給原文接法多少機率。\n\n同一套切詞方式、同一批文本，每一步都給正確前文，記錄下一個實際詞元的機率。把機率取幾何平均，再取倒數。若平均是十分之一，倒數就是十。這只是一個算例，沒有單獨量到 summary 的機率。\n\n表格第一篇的 59.57 到 28.51 是整篇的結果。三十篇合計按預測詞元數加權，先平均負對數概似再取指數。34.95 是獨立的單輪 CPT 結果。算這個分數時，模型根本不必選立場。\n\n現在回到三階段，看看兩項指標會不會一起進步。"
+    "〔念到 executive 先停〕各位會接什麼？原文是 summary。即使還有其他合理接法，這個指標只看模型給原文接法多少機率。\n\n同一套切詞方式、同一批文本，每一步都給正確前文，記錄下一個實際詞元的機率。把機率取幾何平均，再取倒數。若平均是十分之一，倒數就是十。這只是一個算例，沒有單獨量到 summary 的機率。\n\n表格第一篇的 59.57 到 28.51 是整篇的結果。三十篇合計按預測詞元數加權，先平均負對數概似再取指數。34.95 是獨立的單輪 CPT 結果。算這個分數時，模型根本不必選立場。\n\n現在回到三階段，看看兩項指標會不會一起進步。\n\n量測程式　jingjing_cpt_lab/eval_cpt_before_after.py。數據　results/cpt_eval_comparison.json。"
   ],
   [
     "三階段結果",
@@ -109,7 +109,7 @@ export const talk=[
   ],
   [
     "拆開行動與態度",
-    "〔先問〕你今天會把提案送出去嗎？〔再問〕那你敢跟主管說，這位同事反對整份提案嗎？\n\n「先」和「再」交代行動順序。「現在硬上太 over」表示說話者覺得時機不對。「對方的」則指出有保留的是對方。這三個觀察可以同時成立。\n\n請兩位標註者各自填兩欄、引用依據。行動要看出先暫緩，態度要認對是誰、有多保留。證據不足就記下來。畫面是假設作答，分欄後能看到它判對行動，卻把對方的保留說成同事反對。舊成績不變。\n\n訓練時另造一對例句，把「對方有點保留」換成「我有點保留」，行動維持不變，只改態度的持有人。原題繼續留作測試。這就是語言學的分析怎麼改變 AI 學到的答案。"
+    "〔先問〕你今天會把提案送出去嗎？〔再問〕那你敢跟主管說，這位同事反對整份提案嗎？\n\n「先」和「再」交代行動順序。「現在硬上太 over」表示說話者覺得時機不對。「對方的」則指出有保留的是對方。這三個觀察可以同時成立。\n\n請兩位標註者各自填兩欄、引用依據。行動要看出先暫緩，態度要認對是誰、有多保留。證據不足就記下來。畫面是假設作答，分欄後能看到它判對行動，卻把對方的保留說成同事反對。舊成績不變。\n\n訓練時另造一對例句，把「對方有點保留」換成「我有點保留」，行動維持不變，只改態度的持有人。原題繼續留作測試。這就是語言學的分析怎麼改變 AI 學到的答案。\n\n原題　jingjing_sft_lab/dataset/val_frozen.jsonl，JJ-VA-001。"
   ],
   [
     "結語",

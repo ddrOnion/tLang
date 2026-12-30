@@ -78,8 +78,54 @@ function content(){
   }
   if(!slideMode() || slideTarget===current)displayPage(current)
   $('#heading').textContent=label+'　'+title
-  $('#text').textContent=notes
+  renderNotes(notes)
   next.textContent=voting()?'揭曉答案':current===28?'重新導覽':current===0?'開始導覽 →':'繼續 →'
+}
+function renderNotes(notes){
+  const body=$('#text')
+  body.replaceChildren()
+  for(const part of notes.split(/(https:\/\/[^\s]+)/)){
+    if(!part.startsWith('https://')){body.append(part);continue}
+    const link=document.createElement('a')
+    link.href=part
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.textContent='查看原文 ↗'
+    body.append(link)
+  }
+  document.querySelector('#prompts')?.remove()
+  if(current!==13)return
+  const row=document.createElement('div')
+  row.id='prompts'
+  row.className='controls'
+  for(const section of notes.split('\n\n')){
+    if(!section.startsWith('少樣本提示｜')&&!section.startsWith('RAG｜'))continue
+    const button=document.createElement('button')
+    const value=section.slice(section.indexOf('\n')+1)
+    const title=section.startsWith('RAG')?'複製 RAG 輸入':'複製少樣本提示'
+    button.textContent=title
+    button.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(value)
+        button.textContent='已複製'
+        setTimeout(()=>button.textContent=title,1600)
+      }catch{
+        let area=row.querySelector('textarea')
+        if(!area){
+          area=document.createElement('textarea')
+          area.readOnly=true
+          area.rows=7
+          area.style.width='100%'
+          area.setAttribute('aria-label','請手動複製提示詞')
+          row.append(area)
+        }
+        area.value=value
+        area.select()
+      }
+    }
+    row.append(button)
+  }
+  body.before(row)
 }
 let held=null
 function restart(){
@@ -151,7 +197,7 @@ viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
-  if(e.target.matches('select'))return
+  if(e.target.matches('select,textarea,#prompts button,#text a'))return
   if(['ArrowDown','Enter','NumpadEnter'].includes(e.code)){
     e.preventDefault()
     if(slideMode())viewer.close()
