@@ -130,15 +130,15 @@ function renderNotes(notes){
     body.append(link)
   }
   document.querySelector('#prompts')?.remove()
-  if(current<13||current>16)return
+  if((current<13||current>16)&&current!==18)return
   const row=document.createElement('div')
   row.id='prompts'
   row.className='controls'
   for(const section of notes.split('\n\n')){
-    if(!/^(少樣本提示|RAG|SFT|CPT)｜/.test(section))continue
+    if(!/^(少樣本提示|RAG|SFT|CPT|messages|原始紀錄)｜/.test(section))continue
     const button=document.createElement('button')
     const value=section.slice(section.indexOf('\n')+1)
-    const title=current===16?'複製 '+section.slice(0,3)+' JSONL':section.startsWith('RAG')?'複製 RAG 輸入':'複製少樣本提示'
+    const title=current===18?(section.startsWith('messages')?'複製 messages JSONL':'複製完整原始紀錄'):current===16?'複製 '+section.slice(0,3)+' JSONL':section.startsWith('RAG')?'複製 RAG 輸入':'複製少樣本提示'
     button.textContent=title
     button.onclick=async()=>{
       try{
