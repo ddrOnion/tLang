@@ -130,10 +130,25 @@ function renderNotes(notes){
     body.append(link)
   }
   document.querySelector('#prompts')?.remove()
-  if((current<13||current>16)&&current!==18)return
+  if((current<13||current>16)&&current!==18&&current!==21)return
   const row=document.createElement('div')
   row.id='prompts'
   row.className='controls'
+  if(current===21){
+    const [intro,...cases]=notes.split(/\n\n(?=JJ-VA-\d{3}　)/)
+    for(const part of [intro,...cases]){
+      const button=document.createElement('button')
+      button.textContent=part===intro?'講稿':'第 '+Number(part.slice(6,9))+' 題'
+      button.onclick=()=>{
+        body.textContent=part
+        for(const other of row.children)other.setAttribute('aria-pressed',String(other===button))
+      }
+      row.append(button)
+    }
+    body.before(row)
+    row.firstElementChild.click()
+    return
+  }
   for(const section of notes.split('\n\n')){
     if(!/^(少樣本提示|RAG|SFT|CPT|messages|原始紀錄)｜/.test(section))continue
     const button=document.createElement('button')
