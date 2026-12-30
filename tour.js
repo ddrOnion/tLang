@@ -154,7 +154,8 @@ addEventListener('keydown',e=>{
   if(e.target.matches('select'))return
   if(['ArrowDown','Enter','NumpadEnter'].includes(e.code)){
     e.preventDefault()
-    if(!slideMode())show(false)
+    if(slideMode())viewer.close()
+    else show(false)
     return
   }
   if(slideMode() && ['ArrowLeft','ArrowRight'].includes(e.code)){
