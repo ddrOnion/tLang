@@ -130,15 +130,15 @@ function renderNotes(notes){
     body.append(link)
   }
   document.querySelector('#prompts')?.remove()
-  if((current<13||current>16)&&current!==18&&current!==21)return
+  if((current<13||current>16)&&current!==18&&current!==21&&current!==22)return
   const row=document.createElement('div')
   row.id='prompts'
   row.className='controls'
-  if(current===21){
-    const [intro,...cases]=notes.split(/\n\n(?=JJ-VA-\d{3}　)/)
+  if(current===21||current===22){
+    const [intro,...cases]=current===22?notes.split(/\n\n(?=(?:第一輪|第二輪|第三階段)｜)/):notes.split(/\n\n(?=JJ-VA-\d{3}　)/)
     for(const part of [intro,...cases]){
       const button=document.createElement('button')
-      button.textContent=part===intro?'講稿':'第 '+Number(part.slice(6,9))+' 題'
+      button.textContent=part===intro?'講稿':current===22?part.split('｜')[0]:'第 '+Number(part.slice(6,9))+' 題'
       button.onclick=()=>{
         body.textContent=part
         for(const other of row.children)other.setAttribute('aria-pressed',String(other===button))
