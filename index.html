@@ -10,20 +10,21 @@
 <body>
 <header>
  <div class="brand"><i></i>tLang<span>語言研究所</span></div>
- <nav><button id="overview">全景</button><button id="full" aria-label="切換全螢幕">⛶</button></nav>
+ <nav><button id="slide">投影片</button><button id="script">講稿</button><button id="overview">全景</button><button id="full" aria-label="切換全螢幕">⛶</button></nav>
 </header>
 <main>
  <section id="intro"><small>AI × 語言學　 /　80 坪虛擬實驗室</small>
  <h1>AI 時代的低資源語言研究</h1>
- <div id="closing" hidden>從一批訪談開始，和語言社群一起定義哪些錯誤最重要，再拿真實用例檢驗模型。</div></section>
+ <div id="closing"></div></section>
  <article hidden aria-live="polite">
  <small id="step"></small><h2></h2><p id="story"></p>
- <details><summary>講者筆記</summary><p id="notes"></p></details>
+ <button id="zoom">查看本頁投影片 ↗</button>
  </article>
 </main>
 <footer>
- <button id="back" aria-label="上一站">←</button><div id="route"></div>
+ <button id="back" aria-label="上一站">←</button><select id="route" aria-label="跳至簡報頁"></select>
  <button id="next">開始導覽　→</button>
 </footer>
+<dialog id="viewer"><button id="close">關閉 ×</button><img id="page" alt="投影片"><section id="speech"><h2 id="heading"></h2><p id="text"></p></section></dialog>
 <script type="module" src="tour.js"></script>
 </body></html>

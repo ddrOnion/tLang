@@ -54,3 +54,35 @@ h2,p,details{margin:4px 0}details{padding-top:6px}p{line-height:1.45}
  footer{bottom:1%;transform:translateX(-50%) scale(.8)}
  article{top:47%;width:37%;max-height:62dvh}
 }
+
+#route{font:600 15px system-ui;color:#174f46;border:0;background:#ecf4ee;padding:10px 14px;border-radius:22px;width:min(37vw,255px);cursor:pointer}
+#intro{pointer-events:none;top:12%}
+#closing{max-width:760px;margin:auto;white-space:pre-line;font-weight:500;line-height:1.55}
+#story,#text{white-space:pre-line}
+#zoom{color:#126b5a;background:#e5f2eb;padding:9px 14px}
+dialog{border:0;border-radius:16px;padding:0;max-width:95vw;max-height:94dvh;color:#203e3a}
+dialog::backdrop{background:#0a2625cc}
+#page{width:min(95vw,150dvh);display:block}
+#page[hidden]{display:none}
+#speech{max-width:740px;padding:30px}
+#close{position:sticky;top:0;float:right;background:#e6f4ef;margin:5px;z-index:1}
+#text{font-size:19px}
+@media(max-width:800px),(orientation:portrait){
+ .brand span{display:none}#route{font-size:13px;padding:9px 6px;width:42vw}
+ nav button{font-size:13px;padding:8px}
+ #intro,#intro:has(#closing:not([hidden])){top:11%}
+ #closing{font-size:14px}
+ article{max-height:33dvh}
+ #speech{padding:18px}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #intro,#intro:has(#closing:not([hidden])){top:10%}
+ #intro h1{font-size:17px}
+ #closing{font-size:12px}
+}
+
+#intro,#intro:has(#closing:not([hidden])){top:10.5%}
+#closing{font-size:clamp(14px,1.2vw,19px);color:#1b554d}
+#intro h1{margin:2px 0}
+@media(min-width:801px) and (max-height:700px){header{padding:10px 2vw}}
+@media(max-height:540px) and (orientation:landscape){#intro,#intro:has(#closing:not([hidden])){top:12%}#closing{font-size:11px}}

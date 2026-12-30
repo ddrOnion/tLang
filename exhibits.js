@@ -77,14 +77,14 @@ export function exhibit(T, index, color, root) {
     page(root, 0, 0.635, -0.11, color)
     const scan = box(root, mint, 0, 0.6, -0.07, 0.54, 0.033, 0.03)
     animations.push(t => scan.position.y = 0.635 + 0.263 * Math.sin(t * 2))
-    label(root, 'A  ▸  B  ▸  A', 0, 0.16, 0.328, 0.65, 0.14)
+    label(root, 'A  ▸  ?  ◂  A', 0, 0.16, 0.328, 0.65, 0.14)
     for (const s of [-1, 1]) {
       const x = s * 0.81
       box(root, wood, x, 0.145, 0, 0.49, 0.29, 0.59)
       for (let j = 0; j < 4; j++) {
         box(root, j % 2 ? cream : gold, x, 0.29 + 0.025 * j, 0.16 - j * 0.12, 0.44, 0.39, 0.046)
       }
-      label(root, s < 0 ? '講者 A' : '講者 B', x, 0.15, 0.30, 0.41, 0.14, slate)
+      label(root, s < 0 ? '場次一 A' : '場次二 A', x, 0.15, 0.30, 0.41, 0.14, slate)
     }
   } else if (index === 1) {
     for (const side of [-1, 1]) {
@@ -93,7 +93,7 @@ export function exhibit(T, index, color, root) {
       for (let j = 0; j < 6; j++) {
         book(root, x + (j - 2.5) * 0.15, 0.116, 0, [color, ink, coral, mint][(j + side + 1) % 4], 0.58 + 0.09 * (j % 3))
       }
-      label(root, side < 0 ? '親近語言' : '候選詞條', x, 0.36, 0.202, 0.77, 0.19)
+      label(root, side < 0 ? '近緣語言' : '候選詞條', x, 0.36, 0.202, 0.77, 0.19)
     }
     const token = group(root, 0, 0.5, 0.35)
     box(token, gold, 0, 0, 0, 0.32, 0.21, 0.04)
@@ -141,7 +141,7 @@ export function exhibit(T, index, color, root) {
   } else if (index === 4) {
     box(root, wood, 0, 0.49, -0.10, 1.93, 0.98, 0.095)
     box(root, '#215453', 0, 0.49, -0.04, 1.85, 0.90, 0.04)
-    label(root, '構式 → 疑問句？', 0, 0.794, -0.016, 1.44, 0.218, '#215453')
+    label(root, 'hold 住＝暫緩？', 0, 0.794, -0.016, 1.44, 0.218, '#215453')
     for (let i = 0; i < 4; i++) {
       const x = (i - 1.5) * 0.415
       wheel(root, cream, x, 0.545, 0.002, 0.084, 0.032)

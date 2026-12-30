@@ -124,8 +124,8 @@ export function researcher(T, index, color) {
   })
 
   // One visit to the bench per cycle. Ease into turns before reaching for the samples.
-  function update(t) {
-    const u = (t + index * 3.7) % 15
+  function update(t, cue, age, mode, phase) {
+    const u = phase ?? 0
     function ramp(start, duration) {
       const f = Math.max(0,Math.min(1,(u-start)/duration))
       return f*f*(3-2*f)
@@ -135,7 +135,7 @@ export function researcher(T, index, color) {
     const facing = ramp(.3,.7) - ramp(2.45,.7) - ramp(9.4,.7) + ramp(11.5,.8)
     const pace = Math.sin(travel*Math.PI)
     const step = Math.sin(travel*4*Math.PI)*pace
-    root.position.set(-1.55+.8*travel,0,.8+.3*travel)
+    root.position.set(-1.55+.8*travel,.025,.8+.3*travel)
     root.rotation.y = facing*1.212 + work*2.53
     hips.position.y = .49 + .028*Math.abs(step) + .005*Math.sin(t*3)
     torso.rotation.x = .13*work
@@ -146,6 +146,29 @@ export function researcher(T, index, color) {
       arm.rotation.z = s*(.115+.096*work)
       arm.rotation.x = -s*step*.47 - work*(1.43 + .14*Math.sin(t*5+s))
       elbow.rotation.x = -.21 - work*(.46+.21*Math.sin(t*6+s))
+    }
+    if(cue && work>0){
+      const present=work*Math.pow(Math.max(0,Math.sin(age*.92-2)),2)
+      root.rotation.y-=present*2.2
+      torso.rotation.x-=present*.13
+      const beat=Math.sin(age*2.2)
+      const side=beat>0?1:-1
+      head.rotation.y+=work*(mode==='listen'?-.45:beat*.38)
+      head.rotation.x-=work*.32
+      for(const {s,arm,elbow} of limbs){
+        if(mode==='listen' && s===1){
+          arm.rotation.z+=work*1.05
+          elbow.rotation.x-=work*1.38
+        }else if(mode==='scan'){
+          arm.rotation.x+=work*.32*Math.sin(age*5+s)
+          elbow.rotation.x+=work*.3*Math.cos(age*4+s)
+        }else if(s===side){
+          const point=work*Math.abs(beat)
+          arm.rotation.x-=point*.83
+          arm.rotation.z+=s*point*.38
+          elbow.rotation.x+=point*.4
+        }
+      }
     }
   }
   update(0)

@@ -157,8 +157,36 @@ export function laboratory(scene){
     const person=researcher(T,i,color)
     group.add(person.root)
     person.root.position.y=.025
-    return t=>{
-      person.update(t)
+    // Project the two pieces of evidence over the active instrument.
+    const display=new T.Group()
+    display.position.set(0,2.53,-.58)
+    group.add(display)
+    box(display,pine,0,0,-.05,3.32,.86,.08)
+    const map=texture(1024,256,()=>{})
+    const face=new T.Mesh(new T.PlaneGeometry(3.25,.79),new T.MeshBasicMaterial({map}))
+    display.add(face)
+    const cursor=box(display,brass,0,-.39,.012,1.52,.045,.035)
+    let last=null,phase=i*3.7,time=0
+    return (t,cue,age,page)=>{
+      const mode=i===2?'listen':[4,5,9,18,19,20,23,24].includes(page)?'scan':'point'
+      if(cue && last!==cue){
+        const c=map.image.getContext('2d')
+        c.fillStyle='#fffbee';c.fillRect(0,0,1024,256)
+        c.fillStyle=color;c.fillRect(0,0,1024,86)
+        c.textAlign='center'
+        c.fillStyle='white';c.font='bold 51px Microsoft JhengHei, sans-serif'
+        c.fillText('P'+page+'   /   '+cue[1],512,61)
+        c.fillStyle='#163f39';c.font='bold 64px Microsoft JhengHei,sans-serif'
+        c.fillText(cue[2],258,191,466);c.fillText(cue[3],766,191,466)
+        c.fillStyle='#bfd2c8';c.fillRect(510,106,4,125)
+        map.needsUpdate=true
+      }
+      last=cue
+      display.visible=!!cue
+      cursor.position.x=Math.tanh(Math.sin(age*2.2)*4)*.8
+      const dt=Math.min(.1,t-time);time=t
+      if(!cue || phase<4 || phase>8)phase=(phase+dt*(cue?2:1))%15
+      person.update(t,cue,age,mode,phase)
       animate(t)
     }
   })
