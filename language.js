@@ -145,36 +145,41 @@ export function language(page, kit) {
     }))
   }
   if(page===15){
-    // Fixed demonstrations on a stand; a query pulls one source from the file.
-    for(const s of [-1,1]){
-      bench(s*.67,1.24)
-      plate(s<0?'少樣本提示':'RAG',s*.67,.13,.41,1.15)
-    }
-    box(-.67,.55,-.14,1.05,.66,.17,blue)
-    const show=['等 → 暫緩','取消 → 撤案'].map((v,i)=>plate(v,-.67,.72-i*.29,.01,1.04,light,ink,.25))
-    for(let i=0;i<6;i++)box(.20+i*.18,.47,-.06,.14,.47,.48,i%2?blue:teal)
-    const found=plate('over · 用例',.66,.58,.26,1.10,gold,ink,.28)
-    return cycles(t=>{
-      show.forEach((g,i)=>g.position.z=.01+.18*(smooth(t-i*2)-smooth(t-i*2-1)))
-      found.position.y=.43+.43*(smooth(t-4)-smooth(t-7))
+    // Two input/output demonstrations, followed by the same target as P16.
+    const examples=['反應太 over','沒測完就上線']
+    const pairs=examples.map((text,i)=>{
+      const x=i? .67:-.67
+      bench(x,1.24)
+      plate('示範 '+(i+1),x,.13,.41,1.15)
+      box(x,.57,-.15,1.17,.72,.16,ink)
+      plate(text,x,.76,.01,1.12,light,ink,.23)
+      return plate(i?'太冒進':'太誇張',x,.45,.08,1.09,i?teal:blue,paper,.25)
     })
+    return cycles(t=>pairs.forEach((card,i)=>{
+      const k=(t+4*i)%8
+      card.position.z=.08+.25*(smooth(k)-smooth(k-3))
+    }))
   }
   if(page===16){
-    // A context-sensitive pointer moves from reaction to timing.
-    bench(0,2.65)
-    plate('太 over',0,.13,.41,1.1)
-    const options=[-1,1].map(s=>{
-      box(.7*s,.58,-.19,1.17,.69,.23,ink)
-      plate(s<0?'反應過度':'時機太早',.7*s,.78,.01,1.12)
-      return plate(s<0?'太誇張':'太冒進',.7*s,.51,.05,1.04,light,ink,.25)
+    // Retrieve both candidate records, then select by context.
+    const records=[-1,1].map(side=>{
+      const x=.67*side
+      bench(x,1.24)
+      plate(side<0?'[01] 反應':'[02] 時機',x,.13,.41,1.16)
+      for(let i=0;i<6;i++)box(x-.45+i*.18,.51,-.19,.145,.56,.31,i%2?blue:teal)
+      const card=group(x,.51,.08)
+      plate(side<0?'反應太 over':'硬上太 over',0,.14,0,1.14,light,ink,.238,card)
+      plate(side<0?'太誇張':'太冒進',0,-.11,0,1.14,side<0?blue:teal,paper,.235,card)
+      return card
     })
-    const needle=group(0,.27,.30)
-    box(0,.29,0,.065,.58,.07,gold,needle)
-    ball(0,.57,0,.08,red,needle)
+    const selected=box(.67,.295,.36,1.1,.045,.06,gold)
     return cycles(t=>{
-      const v=smooth((t-3.55)*1.4)-smooth((t-7.45)*2)
-      needle.rotation.z=(1-2*v)*1.26
-      options.forEach((g,i)=>g.position.z=.03+.11*(i?v:1-v))
+      records.forEach((card,i)=>{
+        const v=smooth(t-i*1.6)-smooth(t-7)
+        card.position.z=.08+.21*v
+        card.position.y=.49+.22*v
+      })
+      selected.visible=t>4&&t<7.6
     })
   }
   if(page===27){

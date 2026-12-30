@@ -94,7 +94,7 @@ function renderNotes(notes){
     body.append(link)
   }
   document.querySelector('#prompts')?.remove()
-  if(current!==13)return
+  if(current<13||current>15)return
   const row=document.createElement('div')
   row.id='prompts'
   row.className='controls'
