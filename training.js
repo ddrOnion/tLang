@@ -18,11 +18,11 @@ export function training(page,kit){
     // Two flashcard presses. One matches a label, the other uncovers the next token.
     const presses=[-1,1].map(s=>{
       const x=.68*s, supervised=s<0, color=supervised?teal:blue
-      tray(x,1.26,supervised?'SFT 判立場':'CPT 接原文',color)
+      tray(x,1.26,supervised?'標註答案':'原文接續',color)
       box(x,.56,-.23,1.14,.78,.12,paper)
-      plaque(supervised?'先 hold 住':'現在硬上太',x,.81,-.15,1.07,.205,ink)
+      plaque(supervised?'over 的詞義':'現在硬上太',x,.81,-.15,1.07,.205,ink)
       const answer=group(x,.48,0)
-      plaque(supervised?'暫緩觀望':'over',0,0,.08,1.04,.245,color,paper,answer)
+      plaque(supervised?'太冒進':'over',0,0,.08,1.04,.245,color,paper,answer)
       const mask=group(x,.48,.2)
       plaque('？',0,0,.055,1.10,.27,gold,ink,mask)
       return {mask,answer}
