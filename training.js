@@ -1,3 +1,4 @@
+import {split,selected} from './split.js'
 // All positions are local to the workbench. The two demonstrations in each
 // cycle begin on the researcher's 0 s and 4 s cues.
 export function training(page,kit){
@@ -34,30 +35,27 @@ export function training(page,kit){
     })
   }
   if(page===18){
-    // Five equally sized bundles represent the complete 60-example corpus.
-    tray(-.39,1.84,'訓練 48 筆',teal)
-    tray(.99,.69,'保留 12',blue)
-    const packs=[-1.02,-.60,-.18,.24,.99].map((x,i)=>{
-      const g=group(x,.14,-.09)
-      const color=i===4?blue:teal
-      box(0,.235,0,.365,.47,.43,color,g)
-      for(let j=0;j<4;j++)box(0,.515+j*.012,-.16+j*.092,.326,.15,.05,paper,g)
-      tag('12',0,.30,.222,.33,.18,color,paper,g)
-      box(0,.09,.221,.245,.031,.018,gold,g)
-      return g
+    const stacks=split.map(([label,n,m],i)=>{
+      const x=(i-2)*.534
+      const g=group(x,0,0)
+      box(0,.495,-.12,.506,.96,.26,ink,g)
+      box(0,.095,0,.51,.18,.74,ink,g)
+      tag(['支持','反對','暫緩','風險','抱怨'][i],0,.121,.382,.488,.206,ink,paper,g)
+      for(const [count,y,paint,unit] of [[n,.777,blue,'筆'],[m,.435,teal,'題']]){
+        box(0,y,.073,.47,.277,.191,paint,g)
+        tag(count+unit,0,y,.174,.454,.218,paint,paper,g)
+        for(let j=0;j<count;j++)box((j-(count-1)/2)*.037,y+.142,.098,.023,.026,.123,paper,g)
+      }
+      const marker=box(0,.253,.31,.455,.03,.095,gold,g)
+      return {g,marker}
     })
-    plaque('每包 12 筆',-.39,.908,-.27,1.28,.205,ink)
-    const cover=group(.99,.83,0)
-    box(0,0,0,.65,.07,.73,blue,cover)
-    plaque('留考',0,.084,.32,.62,.175,ink,paper,cover)
     return seconds=>{
-      const t=seconds%8
-      packs.forEach((g,i)=>{
-        const f=i===4?pulse(t-4):pulse(t-i*.58)
-        g.position.y=.14+.132*f
-        g.position.z=-.09+.128*f
+      const active=selected<0?Math.floor(seconds/1.6):selected
+      stacks.forEach(({g,marker},i)=>{
+        marker.visible=i===active
+        g.position.z=i===active ? .105 : 0
+        g.position.y=i===active ? .025 : 0
       })
-      cover.position.y=.815+.045*pulse(t-4)
     }
   }
   if(page===19){

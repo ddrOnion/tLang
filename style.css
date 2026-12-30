@@ -94,3 +94,9 @@ dialog::backdrop{background:#0a2625cc}
 @media(max-width:1100px){.controls button,.controls #zoom{font-size:13px;padding:8px}}
 
 #text{overflow-wrap:anywhere}
+
+#split button{background:#edf3f1;margin:2px;padding:6px 9px;font-size:14px}
+#split button[aria-pressed=true]{background:#0c726a;color:white}
+#split strong{display:block;margin-top:8px;color:#21568a}
+#split strong+strong{color:#087667}
+#split div{font-size:15px;line-height:1.5}

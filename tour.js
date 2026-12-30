@@ -1,3 +1,4 @@
+import {split,selectExample} from './split.js'
 import * as T from './three.module.min.js'
 import { talk } from './script.js'
 import { stations,cues } from './stations.js'
@@ -60,6 +61,40 @@ function resize(){
   draw(pose(current),shift(current))
 }
 const voting=()=>current===25&&!revealed
+function showSplit(){
+  $('#story').hidden=false
+  document.querySelector('#split')?.remove()
+  selectExample(-1)
+  if(current!==17)return
+  const panel=document.createElement('section')
+  panel.id='split'
+  const example=document.createElement('div')
+  const buttons=split.map(([name,n,m,a,b],i)=>{
+    const btn=document.createElement('button')
+    btn.textContent=name
+    btn.setAttribute('aria-pressed','false')
+    btn.onclick=()=>{
+      const active=btn.getAttribute('aria-pressed')!=='true'
+      selectExample(active?i:-1)
+      buttons.forEach(node=>node.setAttribute('aria-pressed',String(active&&node===btn)))
+      example.replaceChildren()
+      if(active){
+        for(const [title,quote] of [['訓練 '+n+' 筆',a],['測試 '+m+' 題',b]]){
+          const strong=document.createElement('strong')
+          strong.textContent=title
+          example.append(strong,document.createTextNode(quote))
+        }
+      }
+      $('#story').hidden=active
+      article.scrollTop=active?Math.max(0,article.scrollTop+example.getBoundingClientRect().bottom-article.getBoundingClientRect().bottom+14):0
+      if(held!==null)$('#freeze').click()
+    }
+    panel.append(btn)
+    return btn
+  })
+  panel.append(example)
+  $('#story').after(panel)
+}
 function content(){
   const [title,notes]=talk[current], cue=cues[current]
   route.value=current
@@ -78,6 +113,7 @@ function content(){
   }
   if(!slideMode() || slideTarget===current)displayPage(current)
   $('#heading').textContent=label+'　'+title
+  showSplit()
   renderNotes(notes)
   next.textContent=voting()?'揭曉答案':current===28?'重新導覽':current===0?'開始導覽 →':'繼續 →'
 }
