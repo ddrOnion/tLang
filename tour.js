@@ -113,7 +113,7 @@ function content(){
   const label='P'+String(current+1)+' / 29'
   if(overview(current)){
     $('#intro small').textContent=label+'　·　80 坪虛擬實驗室'
-    $('h1').textContent=current===0?'AI 時代的低資源語言研究':current===28?'AI 擴大能力，語言學深化理解':title
+    $('h1').textContent=current===0?'AI 時代的低資源語言研究':current===28?'我對 AI 時代語言學的期待':title
     $('#closing').textContent=cue[4]
   }else{
     $('#step').textContent=label+'　·　'+stations[zone(current)][4]
