@@ -201,7 +201,7 @@ export function researcher(T, index, color) {
     stick.quaternion.setFromUnitVectors(direction,tip.normalize())
     stick.scale.y=reach/.445
   }
-  function update(t, cue, age, mode, phase, focus=0, greet=0, page=0) {
+  function update(t, cue, age, mode, phase, focus=0, greet=0, page=0, review=0) {
     const u = phase ?? 0
     function ramp(start, duration) {
       const f = Math.max(0,Math.min(1,(u-start)/duration))
@@ -272,11 +272,24 @@ export function researcher(T, index, color) {
         if(mode==='card'){lift=1.13+.39*turn;bend=.76+.32*turn}
       }
       if(!left&&page===26){lift=.74+.70*turn;bend=.78;spread=.42+.21*turn}
-      if(!left&&page===6){lift=.75+.36*pulse;bend=.68}
+      if(!left&&(page===6||page===29)){lift=.75+.36*pulse;bend=.68}
       arm.rotation.x=mix(arm.rotation.x,-lift)
       arm.rotation.z=mix(arm.rotation.z,s*spread)
       elbow.rotation.x=mix(elbow.rotation.x,-bend)
       leg.rotation.x=mix(leg.rotation.x,s*.14*Math.sin(beat*2))
+    }
+    if(review>0){
+      // Turn from the evidence to the audience, lowering the instrument.
+      const blend=(a,b)=>a+(b-a)*review
+      root.rotation.y=blend(root.rotation.y,.46)
+      head.rotation.x=blend(head.rotation.x,.06*Math.sin(t*2.6))
+      head.rotation.y=blend(head.rotation.y,-.14)
+      for(const {s,arm,elbow} of limbs){
+        arm.rotation.x=blend(arm.rotation.x,s<0?-.35:-1.04)
+        arm.rotation.z=blend(arm.rotation.z,s<0?-.22:.76+.1*Math.sin(t*2))
+        elbow.rotation.x=blend(elbow.rotation.x,s<0?-.5:-.92)
+      }
+      if(review>.45&&tools[mode])tools[mode].visible=false
     }
     dot.visible=stick.visible
     if(stick.visible)aim(page,age)

@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {replay} from './fieldwork.js'
 import {language} from './language.js'
 import {training} from './training.js'
 import {results} from './results.js'
@@ -70,7 +71,7 @@ function field(page,{box,tag,group,ink,teal,paper,red,gold,blue}){
       verdict.visible=t>4.3
     }
   }else if(page===5){
-    const slips=['查詞形','比用例','詞義待確認'].map((v,i)=>tag(v,0,.905,.39,1.17,.211,i===2?red:ink))
+    const slips=['查詞形','比用例','朋友／長輩？'].map((v,i)=>tag(v,0,.905,.39,1.17,.211,i===2?red:ink))
     step=t=>slips.forEach((s,i)=>s.visible=i===(t<2?0:t<5?1:2))
   }else if(page===6){
     const head=group(0,.5,.38)
@@ -127,7 +128,7 @@ export function bench(desk){
     if(!cache.has(page)){
       const root=new T.Group()
       desk.add(root)
-      const build=page>=22&&page<=26?results:page>=17&&page<=21?training:page>=4&&page<=9?field:language
+      const build=page===29?replay:page>=22&&page<=26?results:page>=17&&page<=21?training:page>=4&&page<=9?field:language
       cache.set(page,{root,page,animate:build(page,kitFor(root))})
     }
     active=cache.get(page)

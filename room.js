@@ -2,6 +2,7 @@ import * as T from './three.module.min.js'
 import { researcher } from './people.js'
 import { exhibit } from './exhibits.js'
 import { bench } from './bench.js'
+import {questions,cycle} from './fieldwork.js'
 import { stations } from './stations.js'
 
 const cube = new T.BoxGeometry()
@@ -173,7 +174,7 @@ export function laboratory(scene){
     const duties=[null,null,'card',null,'card','card','listen','lens','pointer','stamp',
       'lens','card','pointer','stamp','lens','card','lens','pointer','pointer','stamp','chip',
       'pointer','pointer','chip','pointer','pointer','card','pointer','pointer']
-    let last=null,phase=i*3.7,time=0,focus=0,greet=0
+    let last=null,phase=i*3.7,time=0,focus=0
     const beacon=new T.Group()
     group.add(beacon)
     const dutiesText=['整理逐字稿','核對詞義','對齊錄音','找相近說法','找反例','查來源','分開評量','找例句','訓練模型']
@@ -195,8 +196,14 @@ export function laboratory(scene){
     task.position.y=1.18;task.scale.set(4.05,.96,1);task.renderOrder=11
     beacon.add(task)
     return (t,cue,age,page,revealed,flying)=>{
-      const mode=duties[page]
-      const key=cue?page+(revealed?100:0):0
+      const overview=!flying&&(page===1||page===3)
+      const route=page===1?[2,0,4]:[0,1,2,3,4,5]
+      const active=overview&&route[Math.floor(age/4)%route.length]===i
+      const demo=active?i+4:page
+      const mode=demo===29?'listen':duties[demo]
+      const {time:elapsed,review}=cue?cycle(page,age,revealed):{time:age,review:0}
+      const checking=review>.5
+      const key=cue?page+(revealed?100:0)+(checking?200:0):0
       if(cue && last!==key){
         const pair=page===26&&revealed?['A · 原模型','B · 單輪 CPT']:[cue[2],cue[3]]
         const c=map.image.getContext('2d')
@@ -208,32 +215,39 @@ export function laboratory(scene){
         c.fillStyle='#163f39';c.font='bold 64px Microsoft JhengHei,sans-serif'
         c.fillText(pair[0],258,191,466);c.fillText(pair[1],766,191,466)
         c.fillStyle='#bfd2c8';c.fillRect(510,106,4,125)
+        if(checking){
+          const [topic,question]=page===26?['查續寫依據','原文哪裡提到了資料表？']:questions[page]
+          c.fillStyle='#ffdc92';c.fillRect(0,0,1024,86)
+          c.fillStyle='#173e43';c.fillText(topic,512,63,960)
+          c.fillStyle='#163f39';c.fillRect(0,86,1024,170)
+          c.fillStyle='#fffaf0';c.font='bold 68px Microsoft JhengHei,sans-serif'
+          c.fillText(question,512,194,973)
+        }
         map.needsUpdate=true
       }
       last=key
       display.visible=!!cue
       // Stage headers are not a two-choice result. Show an underline only on paired comparisons.
-      cursor.visible=![13,14,18,19,20,21,22,23,25,27].includes(page)
+      display.position.y=2.53+.055*Math.sin(review*Math.PI)
+      cursor.visible=!checking&&![29,13,14,18,19,20,21,22,23,25,27].includes(page)
       cursor.position.x=-Math.tanh(Math.sin(age*Math.PI/4)*5)*.8
-      const dt=Math.min(.1,t-time);time=t
+      const dt=T.MathUtils.clamp(t-time,0,.1);time=t
       if(!cue || phase<4 || phase>8)phase=(phase+dt*(cue?2:1))%15
-      const intro=!flying&&[1,3,29].includes(page)
+      const intro=overview
       const spotlight=page===3&&i<6
-      const active=spotlight&&Math.floor(age/2.4)%6===i
-      const welcome=page===1&&[8,0,6][Math.floor(age/3)%3]===i
-      const farewell=page===29&&[8,2,4,6][Math.floor(age/2.5)%4]===i
+
       task.visible=active
-      beacon.visible=intro&&(spotlight||welcome||farewell)
+      beacon.visible=intro&&(spotlight||active)
       beacon.position.y=2.35+(active ? .45 : 0)
       label.material.opacity=active||page===1?1:.78
       const approach=(v,goal)=>T.MathUtils.clamp(goal,v-dt*1.9,v+dt*1.9)
-      focus=approach(focus,cue?1:0)
-      greet=approach(greet,intro&&(farewell||active||welcome)?1:0)
-      person.update(t,cue,age,mode,phase,focus,greet,page)
+      focus=approach(focus,cue||active?1:0)
+      const clock=active?(age%4)*2:elapsed
+      person.update(t,cue,clock,mode,phase,focus,0,demo,review)
       const field=page>=4&&page<=9
       equipment.visible=!cue||field
-      play(cue?page:0,age,revealed)
-      if(equipment.visible)animate(cue?age:t)
+      play(cue||active?demo:0,clock,revealed)
+      if(equipment.visible)animate(cue||active?clock:t)
     }
   })
 }
