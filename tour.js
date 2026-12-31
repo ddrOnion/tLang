@@ -1,3 +1,4 @@
+import {touchSurface,tapControls} from './touch.js'
 import {split,selectExample} from './split.js'
 import * as T from './three.module.min.js'
 import { talk } from './script.js'
@@ -7,14 +8,19 @@ import { laboratory } from './room.js'
 const renderer = new T.WebGLRenderer({antialias:true,alpha:true})
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFSoftShadowMap
-document.body.prepend(renderer.domElement)
+const stage=document.querySelector('#stage')
+stage.append(renderer.domElement)
+const mobile=matchMedia('(max-width: 800px), (orientation: portrait), (max-height: 600px) and (max-width: 1150px)')
+const description=document.querySelector('#description')
+const scroller=()=>mobile.matches?description:article
 const scene=new T.Scene()
 const camera=new T.PerspectiveCamera(38,1,.06,120)
 scene.add(new T.HemisphereLight(0xfff8ec,0xffe4d1,1.85))
 const sun=new T.DirectionalLight(0xffefd6,2.06)
 sun.position.set(-5,13,6)
 sun.castShadow=true
-sun.shadow.mapSize.set(2048,2048)
+const shadowSize=mobile.matches?1024:2048
+sun.shadow.mapSize.set(shadowSize,shadowSize)
 Object.assign(sun.shadow.camera,{left:-13,right:13,bottom:-13,top:13,near:.1,far:40})
 sun.shadow.normalBias=.016
 sun.shadow.bias=-.00015
@@ -30,17 +36,17 @@ let current=0,flight=null,revealed=false,arrived=0
 const V=T.Vector3, up=new V(0,1,0)
 function pose(index){
   const ratio=camera.aspect
-  const narrow=innerWidth<=800 || ratio<=1
+  const narrow=mobile.matches
   if(overview(index)){
-    const distance=Math.max(39,34/ratio)
+    const distance=narrow?Math.max(32,35/ratio):Math.max(39,34/ratio)
     const look=new V(0,0,1.65)
     return {eye:look.clone().add(new V([.22,0,-.22][index===0?0:index===2?1:2],.64,.74).normalize().multiplyScalar(distance)),look,fov:38}
   }
   const [x,z,a]=stations[zone(index)]
   const local=(u,y,v)=>new V(u,y,v).applyAxisAngle(up,a).add(new V(x,0,z))
-  const offset=narrow?-.12:-.97
+  const offset=narrow?-.16:-.97
   const distance=narrow?5.6:Math.max(6.05,7.2/ratio)
-  return {eye:local(.44+.38*Math.sin(index*2),1.39+distance*.34,distance),look:local(offset,1.55,.38),fov:narrow?Math.max(42,2*Math.atan(.37/ratio)*180/Math.PI):38}
+  return {eye:local(.44+.38*Math.sin(index*2),1.39+distance*.34,distance),look:local(offset,1.55,.38),fov:narrow?Math.max(35.5,2*Math.atan(.346/ratio)*180/Math.PI):38}
 }
 function draw({eye,look,fov},progress){
   camera.fov=fov
@@ -50,13 +56,16 @@ function draw({eye,look,fov},progress){
   if(progress) camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*progress,innerWidth,innerHeight)
 }
 function shift(i){
+  if(mobile.matches)return 0
   if(overview(i))return -.12
   return innerWidth<=800 || camera.aspect<=1 ? .15 : 0
 }
 function resize(){
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
-  renderer.setSize(innerWidth,innerHeight)
-  camera.aspect=innerWidth/innerHeight
+  const w=stage.clientWidth,h=stage.clientHeight
+  if(!w||!h)return
+  renderer.setPixelRatio(Math.min(devicePixelRatio,mobile.matches?1.8:1.6))
+  renderer.setSize(w,h,false)
+  camera.aspect=w/h
   camera.updateProjectionMatrix()
   draw(pose(current),shift(current))
 }
@@ -86,7 +95,7 @@ function showSplit(){
         }
       }
       $('#story').hidden=active
-      article.scrollTop=active?Math.max(0,article.scrollTop+example.getBoundingClientRect().bottom-article.getBoundingClientRect().bottom+14):0
+      scroller().scrollTop=active?Math.max(0,scroller().scrollTop+example.getBoundingClientRect().bottom-scroller().getBoundingClientRect().bottom+14):0
       if(held!==null)$('#freeze').click()
     }
     panel.append(btn)
@@ -98,6 +107,7 @@ function showSplit(){
 function content(){
   const [title,notes]=talk[current], cue=cues[current]
   route.value=current
+  document.body.classList.toggle('panorama',overview(current))
   $('#intro').hidden=!overview(current)
   article.hidden=overview(current)
   const label='P'+String(current+1)+' / 29'
@@ -109,7 +119,7 @@ function content(){
     $('#step').textContent=label+'　·　'+stations[zone(current)][4]
     $('article h2').textContent=title
     $('#story').textContent=current===25 && revealed?'A 是原模型，從補測試跳到算術題。B 經單輪 CPT，「放進 production」接得順，卻憑空多了資料表。語言學家會怎麼分開評口吻和語意？':cue[4]
-    article.scrollTop=0
+    scroller().scrollTop=0
   }
   if(!slideMode() || slideTarget===current)displayPage(current)
   $('#heading').textContent=label+'　'+title
@@ -205,19 +215,27 @@ $('#freeze').onclick=()=>{
 function arrive(index){
   current=index;flight=null;restart();revealed=false
   content()
-  for(const b of document.querySelectorAll('button,select'))b.disabled=false
+  for(const b of document.querySelectorAll('header button,main button,footer button,select'))b.disabled=false
   back.disabled=$('#overview').disabled=current===0
 }
 function slideMode(){
   return viewer.open && !$('#page').hidden
 }
+function focusScene(on){
+  document.body.classList.toggle('focused',on)
+  $('#focus').textContent=on?'顯示說明':'收起說明'
+  $('#focus').setAttribute('aria-pressed',String(on))
+}
+$('#focus').onclick=()=>focusScene(!document.body.classList.contains('focused'))
 function move(to){
   if(flight||current===to||!talk[to])return
+  sceneTouch.reset()
   if(!slideMode())viewer.close()
+  if(overview(to))focusScene(false)
   const same=zone(to)===zone(current)
   flight={to,start:performance.now(),duration:same?1050:overview(current)||overview(to)?2800:2200}
   $('#intro').hidden=article.hidden=true
-  for(const b of document.querySelectorAll('button:not(#full):not(#close),select')) b.disabled=true
+  for(const b of document.querySelectorAll('header button:not(#full),main button,footer button,select')) b.disabled=true
   next.textContent='移動中…'
 }
 function advance(){
@@ -233,7 +251,19 @@ $('#overview').onclick=()=>move(0)
 let slideTarget=0
 function displayPage(i){
   const file=i===25 && (i!==current || !revealed || flight)?'vote':i+1
-  $('#page').src='slides/'+file+'.webp'
+  const src='slides/'+file+'.webp'
+  if($('#page').getAttribute('src')!==src){
+    $('#page').src=src
+    slides.reset()
+  }
+  $('#pageTitle').textContent=route.options[i].text
+  $('#pageNo').textContent=(i+1)+' / '+talk.length
+  $('#summary').textContent=i===25?(file==='vote'?'看完兩段續寫，先選 A 或 B，再按「揭曉」。':$('#story').textContent):cues[i][4]
+  $('#readout').scrollTop=0
+  $('#answer').hidden=file!=='vote'
+  $('#answer').disabled=!!flight||current!==25
+  $('#prevPage').disabled=i===0
+  $('#nextPage').disabled=i===talk.length-1
   $('#page').alt=i===0?'AI 時代的低資源語言研究，掃描左側 QR Code 進入 https://ddronion.github.io/tLang/':'P'+(i+1)+' '+talk[i][0]
 }
 function changePage(i){
@@ -246,7 +276,9 @@ function changePage(i){
 }
 function show(notes){
   slideTarget=flight?.follow ?? flight?.to ?? current
-  if(!notes)displayPage(slideTarget)
+  viewer.classList.toggle('presenting',!notes)
+  $('#sheet').hidden=notes
+  if(!notes){slides.reset();displayPage(slideTarget)}
   $('#page').hidden=notes
   $('#speech').hidden=!notes
   if(!viewer.open)viewer.showModal()
@@ -256,10 +288,22 @@ $('#slide').onclick=$('#zoom').onclick=()=>show(false)
 $('#script').onclick=()=>show(true)
 $('#close').onclick=()=>viewer.close()
 viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
+$('#full').hidden=!document.fullscreenEnabled
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+$('#prevPage').onclick=()=>changePage(slideTarget-1)
+$('#nextPage').onclick=()=>changePage(slideTarget+1)
+$('#answer').onclick=()=>{if(!flight&&voting())advance()}
+tapControls(viewer)
+const slides=touchSurface($('#sheet'),$('#page'),dir=>changePage(slideTarget+dir),$('#magnify'))
+const sceneTouch=touchSurface(stage,renderer.domElement,dir=>{
+  if(!flight&&!viewer.open)(dir>0?next:back).click()
+})
+viewer.addEventListener('close',()=>slides.reset())
+new ResizeObserver(()=>{resize();sceneTouch.reset()}).observe(stage)
+new ResizeObserver(()=>slides.reset()).observe($('#sheet'))
 addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
-  if(e.target.matches('select,textarea,#prompts button,#text a'))return
+  if(e.target.matches('select,textarea,#prompts button,#text a') || (e.target.closest('#slideTools')&&['Enter','Space'].includes(e.code)))return
   if(['ArrowDown','Enter','NumpadEnter'].includes(e.code)){
     e.preventDefault()
     if(slideMode())viewer.close()
@@ -315,6 +359,7 @@ addEventListener('resize',resize)
 arrive(0)
 renderer.setAnimationLoop(now=>{
   if(flight)fly(now)
+  if(!flight&&viewer.open)return
   if(held===null||flight){
     const age=Math.max(0,now/1000-arrived)
     updates.forEach((update,i)=>update(now/1000,!flight&&zone(current)===i?cues[current]:null,age,current+1,revealed,!!flight))

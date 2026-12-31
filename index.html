@@ -2,12 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>語言研究所 · tLang</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
+<meta name="theme-color" content="#f4f8f4">
 </head>
 <body>
+<div id="stage" aria-label="3D 導覽場景"></div>
 <header>
  <div class="brand"><i></i>tLang<span>語言研究所</span></div>
  <nav><button id="slide" title="↓ 或 Enter 開啟／關閉，← → 換站，Esc 關閉" aria-keyshortcuts="ArrowDown Enter">投影片</button><button id="script">講稿</button><button id="overview">全景</button><button id="full" aria-label="切換全螢幕">⛶</button></nav>
@@ -17,14 +19,24 @@
  <h1>AI 時代的低資源語言研究</h1>
  <div id="closing"></div></section>
  <article hidden aria-live="polite">
- <small id="step"></small><h2></h2><p id="story"></p>
- <div class="controls"><button id="freeze">暫停演示</button><button id="again">重播動作</button><button id="zoom">投影片 ↗</button></div>
+ <div id="description"><small id="step"></small><h2></h2><p id="story"></p></div>
+ <div class="controls"><button id="freeze">暫停演示</button><button id="again">重播動作</button><button id="zoom">投影片 ↗</button><button id="focus" aria-pressed="false">收起說明</button></div>
  </article>
 </main>
 <footer>
  <button id="back" aria-label="上一站">←</button><select id="route" aria-label="跳至簡報頁"></select>
  <button id="next">開始導覽　→</button>
 </footer>
-<dialog id="viewer"><button id="close">關閉 ×</button><img id="page" alt="投影片"><section id="speech"><h2 id="heading"></h2><p id="text"></p></section></dialog>
+<dialog id="viewer" aria-label="投影片與講稿">
+ <button id="close" aria-label="關閉">關閉 ×</button>
+ <div id="sheet"><img id="page" alt="投影片" draggable="false"></div>
+ <div id="readout"><strong id="pageTitle"></strong><p id="summary"></p><small>左右滑動換頁，雙指或輕點兩下放大</small></div>
+ <div id="slideTools">
+  <button id="prevPage" aria-label="上一頁">←</button>
+  <output id="pageNo"></output>
+  <button id="nextPage" aria-label="下一頁">→</button>
+  <button id="magnify" aria-label="放大投影片">放大</button>
+  <button id="answer" hidden>揭曉</button>
+ </div><section id="speech"><h2 id="heading"></h2><p id="text"></p></section></dialog>
 <script type="module" src="tour.js"></script>
 </body></html>
