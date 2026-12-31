@@ -108,13 +108,14 @@ function content(){
   }else{
     $('#step').textContent=label+'　·　'+stations[zone(current)][4]
     $('article h2').textContent=title
-    $('#story').textContent=current===25 && revealed?'A 是原模型，接著出了考題。B 經單輪 CPT，接出「放進 production」，卻突然談起資料表。誰提過資料表？口吻和依據要分開評。':cue[4]
+    $('#story').textContent=current===25 && revealed?'A 是原模型，從補測試跳到算術題。B 經單輪 CPT，「放進 production」接得順，卻憑空多了資料表。語言學家會怎麼分開評口吻和語意？':cue[4]
     article.scrollTop=0
   }
   if(!slideMode() || slideTarget===current)displayPage(current)
   $('#heading').textContent=label+'　'+title
   showSplit()
-  renderNotes(notes)
+  renderNotes(voting()?notes.split('〔揭曉〕')[0]:notes)
+  $('#text').style.whiteSpace=current===25?'pre-wrap':''
   next.textContent=voting()?'揭曉答案':current===28?'重新導覽':current===0?'開始導覽 →':'繼續 →'
 }
 function renderNotes(notes){
