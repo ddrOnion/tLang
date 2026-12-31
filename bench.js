@@ -39,42 +39,81 @@ function kitFor(root){
   return {root,group,box,ball,tag,...palette}
 }
 
-// First six tools stay on their desks. Add a moving piece of evidence to each.
+// Evidence above each instrument is paired with an eight-second demonstration.
 function field(page,{box,tag,group,ink,teal,paper,red,gold,blue}){
   const rail=group(0,.155,.515)
-  const texts=[
-    ['場次一 · A','場次二 · A'],['詞形相似','詞義待查'],['先 ｜ hold 住','先 hold 住'],
-    ['字面 · hold','近義 · 先緩緩'],['提案 · 暫緩','場面 · 穩住'],['核對來源','查授權']
+  const captions=[
+    ['同代碼 A','分場記錄'],['查近緣詞典','請說話者核對'],['停一下再說','連著說'],
+    ['只查字面','再查意思'],['提案 · 暫緩','場面 · 穩住'],['重複匯入','不同講者']
   ][page-4]
   box(0,0,0,2.42,.27,.075,ink,rail)
-  texts.forEach((v,i)=>tag(v,i? .6:-.6,0,.04,1.15,.225,i?blue:teal,paper,rail))
-  const tab=box(0,.15,.042,1.14,.04,.045,gold,rail)
-  const marker=group()
-  if(page===4||page===5||page===8){
-    box(0,0,0,.82,.29,.06,paper,marker)
-    tag(({4:'同一人？',5:'核對用例',8:'反例'})[page],0,0,.033,.79,.26,page===8?red:ink,paper,marker)
-  }
-  if(page===6){
-    box(0,0,0,.025,.47,.04,gold,marker)
-    box(0,.24,0,.1,.06,.05,gold,marker)
-  }
-  if(page===7){
-    tag('hold 住',-.46,.56,.035,.64,.18,ink,paper)
-    tag('先緩緩',.46,.48,.035,.64,.18,teal,paper)
-  }
-  if(page===9){
-    for(let i=0;i<5;i++)tag(String(i+1),0,0,.235,.16,.14,ink,paper,marker).position.x=(i-2)*.39
-  }
-  return t=>{
-    const u=(1-Math.cos(t*Math.PI/4))/2
-    tab.position.x=1.2*u-.6
-    marker.position.set((u-.5)*1.52,.64+.25*Math.sin(u*Math.PI),.42)
-    if(page===6)marker.position.set(((t%4)/4-.5)*1.48,.52,.345)
-    if(page===8)marker.position.set(.6,.45+.07*Math.sin(t*2),.33)
-    if(page===9){
-      marker.position.set(0,.42,0)
-      marker.children.forEach((m,i)=>m.position.x=((t*.42+i*.39)%1.95)-.975)
+  captions.forEach((v,i)=>tag(v,i ? .6:-.6,0,.04,1.15,.225,i?blue:teal,paper,rail))
+  const tab=box(-.6,.15,.042,1.14,.036,.045,gold,rail)
+  const smooth=v=>T.MathUtils.smoothstep(v,0,1)
+  let step
+  if(page===4){
+    const files=[-1,1].map(s=>{
+      const card=group(s*.82,.68,.36)
+      box(0,0,0,.56,.53,.044,paper,card)
+      tag(s<0?'訪談一':'訪談二',0,.144,.024,.553,.21,s<0?blue:teal,paper,card)
+      tag('A',0,-.08,.025,.41,.213,paper,ink,card)
+      return card
+    })
+    const verdict=tag('先分開',0,.448,.455,.82,.204,red)
+    step=t=>{
+      const together=smooth(t/1.6)-smooth((t-3.5)/1.1)
+      files.forEach((item,i)=>{
+        item.position.x=(i?1:-1)*(.82-.49*together)
+        item.position.y=.646+.14*together
+        item.rotation.z=(i?1:-1)*.09*(1-together)
+      })
+      verdict.visible=t>4.3
     }
+  }else if(page===5){
+    const slips=['查詞形','比用例','詞義待確認'].map((v,i)=>tag(v,0,.905,.39,1.17,.211,i===2?red:ink))
+    step=t=>slips.forEach((s,i)=>s.visible=i===(t<2?0:t<5?1:2))
+  }else if(page===6){
+    const head=group(0,.5,.38)
+    box(0,0,0,.024,.46,.043,gold,head)
+    box(0,.22,0,.1,.074,.04,gold,head)
+    const gap=tag('停頓',-.19,.853,.374,.55,.202,red)
+    const bars=Array.from({length:31},(_,i)=>box((i-15)*.052,.425,.312,.037,.09,.033,teal))
+    step=t=>{
+      const halt=t<4&&t>1.2&&t<2.35
+      gap.visible=halt
+      const k=t>=4?(t-4)/4:t<1.2?t*.31:halt ? .372:.372+(t-2.35)*.38
+      head.position.x=1.56*(k-.5)
+      bars.forEach((bar,i)=>bar.scale.y=t<4&&i>=10&&i<=13 ? .018:.06+.17*Math.abs(Math.sin(i*14)))
+    }
+  }else if(page===7){
+    tag('hold 住',-.46,.56,.035,.64,.18,ink,paper)
+    const also=tag('先緩緩',.46,.48,.035,.64,.18,teal,paper)
+    const check=tag('回看前後文',0,.885,.13,1.26,.205,blue)
+    step=t=>{also.visible=t>3.8;check.visible=t>5.2}
+  }else if(page===8){
+    const slips=['提案','場面'].map((v,i)=>tag(v,i ? .61:-.54,.53,.128,.6,.215,i?red:teal))
+    const stamp=tag('反例',.61,.356,.27,.59,.178,red)
+    step=t=>{slips[1].visible=t>4;stamp.visible=t>5;stamp.rotation.z=-.12-.4*(1-smooth((t-5)*5))}
+  }else{
+    const cards=Array.from({length:5},(_,i)=>{
+      const packet=group(0,.514,.397)
+      const same=tag('A',0,0,0,.26,.175,red,paper,packet)
+      const other=tag('ABCDE'[i],0,0,0,.26,.175,teal,paper,packet)
+      return {packet,same,other}
+    })
+    const marks=['同一錄音 × 5','五人各說一次'].map((v,i)=>tag(v,0,.957,.41,1.68,.207,i?teal:ink))
+    step=t=>{
+      cards.forEach(({packet,same,other},i)=>{
+        packet.position.x=((t*.42+i*.39)%1.95)-.975
+        same.visible=t%8<4;other.visible=!same.visible
+      })
+      marks[0].visible=t%8<4;marks[1].visible=t%8>=4
+    }
+  }
+  return age=>{
+    const t=age%8
+    tab.position.x=-.6+1.2*(smooth((t-3.68)/.32)-smooth((t-7.68)/.32))
+    step(page===9?age:t)
   }
 }
 
@@ -94,6 +133,6 @@ export function bench(desk){
     active=cache.get(page)
     active.root.visible=true
     active.root.scale.y=.02+.98*T.MathUtils.smoothstep(age,0,.38)
-    active.animate(page>=4&&page<=9?age:age%8,revealed)
+    active.animate(page===26||page===9?age:age%8,revealed)
   }
 }

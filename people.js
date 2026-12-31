@@ -1,3 +1,4 @@
+import {selected} from './split.js'
 // Each rigid part shares a vertex-colour material, keeping the whole team inexpensive to animate.
 const kits = new WeakMap()
 
@@ -134,7 +135,7 @@ export function researcher(T, index, color) {
   tool('pointer',p=>{
     p(block,ink,0,-.09,0,.045,.24,.045)
     p(block,paper,0,-.29,0,.022,.3,.022)
-    p(ball,'#ff8b39',0,-.445,0,.075,.075,.075)
+
   })
   tool('card',p=>{
     p(block,paper,0,-.115,0,.25,.26,.028)
@@ -158,6 +159,9 @@ export function researcher(T, index, color) {
   })
   // A telescoping pointer follows the actual mark on the instrument.
   const stick=tools.pointer
+  const dot=new T.Mesh(ball,new T.MeshBasicMaterial({color:'#ff8b39'}))
+  dot.scale.setScalar(.079)
+  hand.add(dot)
   const direction=new T.Vector3(0,-1,0)
   const tip=new T.Vector3()
   function aim(page,age){
@@ -166,6 +170,19 @@ export function researcher(T, index, color) {
     const u=t%4
     switch(page){
       case 17:tip.set(side*.68,1.49,.31);break
+      case 18:{
+        const column=selected<0?Math.floor(t/1.6):selected
+        const phase=selected<0?(t%1.6)/1.6:t/8
+        tip.set((column-2)*.534,phase<.48?1.69:1.36,.51)
+        break
+      }
+      case 22:{
+        const column=t<2.15?0:t<2.95?1:t<4.15?2:3
+        tip.set((column-1.5)*.66,1.36,.26)
+        break
+      }
+      case 27:tip.set((Math.floor(t/2)-1.5)*.645,1.39,.46);break
+      case 28:tip.set(t<4?-.67:t<6 ? .32:.89,t<6?1.34:1.32,.48);break
       case 21:{
         const id=t<1.42?3:t<2.7?4:t<4?9:1
         tip.set(-.666+(id-1)*.164,1.58,.25)
@@ -179,6 +196,7 @@ export function researcher(T, index, color) {
     }
     root.parent.localToWorld(tip)
     hand.worldToLocal(tip)
+    dot.position.copy(tip)
     const reach=tip.length()
     stick.quaternion.setFromUnitVectors(direction,tip.normalize())
     stick.scale.y=reach/.445
@@ -213,22 +231,29 @@ export function researcher(T, index, color) {
       limbs[1].elbow.rotation.x=-.55*greet
       head.rotation.x+=greet*.16*Math.sin(t*3)
     }
-    if(focus<=0)return
+    if(focus<=0){dot.visible=false;return}
     const beat=age*Math.PI/2
     const pulse=Math.pow((1+Math.cos(beat))/2,4)
     const sweep=Math.sin(beat*.5)
-    const turn=mode==='pointer'?0:Math.pow((1-Math.cos(beat))/2,3)
+    const facesDesk=['pointer','listen','lens','chip','stamp'].includes(mode)
+    const turn=(facesDesk ? .19 : 1)*Math.pow((1-Math.cos(beat))/2,3)
     const action=age%8
-    const scan=page===19||page===22||page===27
-    const stride=scan ? .19*Math.sin((action-2)*Math.PI/4) : .09*sweep
+    const scan=[4,5,7,18,19,22,27].includes(page)
+    const stage=page===23?T.MathUtils.smoothstep(action,1.68,2.43)+T.MathUtils.smoothstep(action,4,4.75)-2*T.MathUtils.smoothstep(action,7.22,8):0
+    const stride=page===23?-.13+.14*stage:scan ? .17*Math.sin((action-2)*Math.PI/4) : .075*sweep
+    // Follow the read head, then look back at the audience at the end of a pass.
+    const look=page===19?(action<1.22?-.95:action<2.51?-.32:action<4.46?.95:.32):
+      page===23?stage-1:page===18&&selected>=0?(selected-2)/2:
+      page===27||page===25?(Math.floor(action/2)-1.5)*.62:Math.tanh(Math.sin((action-4)*Math.PI/4)*4)
+    const inspect=page===13?(action<6?Math.max(0,1-Math.abs(action%2-.45)*2):0):page===19?Math.pow(Math.cos((action-5.7)*Math.PI/8),12):pulse
     const mix=(v,target)=>v+(target-v)*focus
     root.position.x=mix(root.position.x,-1.47+stride)
     root.position.z=mix(root.position.z,.84+.08*turn)
     root.rotation.y=mix(root.rotation.y,2.11-1.54*turn)
     hips.position.y+=focus*.022*Math.abs(Math.sin(beat*2))
     torso.rotation.x=mix(torso.rotation.x,.04+.13*pulse)
-    head.rotation.x=mix(head.rotation.x,.075+.17*pulse)
-    head.rotation.y=mix(head.rotation.y,-.18*turn+.24*sweep)
+    head.rotation.x=mix(head.rotation.x,.075+.17*inspect)
+    head.rotation.y=mix(head.rotation.y,-.18*turn-.15*look+.06*sweep)
     for(const {s,arm,elbow,leg} of limbs){
       const left=s<0
       const reach=left?pulse:turn
@@ -236,17 +261,24 @@ export function researcher(T, index, color) {
       let bend=left?.59:.39
       let spread=.21+.16*reach
       if(left){
-        if(mode==='listen'){lift=1.23;bend=1.66;spread=.56}
-        if(mode==='stamp'){lift=1.56-.46*pulse;bend=.43}
+        if(mode==='listen'){lift=1.08+.21*pulse;bend=1.98;spread=.42}
+        if(mode==='stamp'){lift=1.56-.63*inspect;bend=.43;spread=.24+.16*look}
+        if(mode==='chip'){
+          const load=page===23?Math.pow(Math.cos((action-.86-stage*2.38)*1.35),6):Math.pow(Math.cos((action-6.6)*Math.PI/4),6)
+          lift=1.31+.31*load;bend=.94-.57*load;spread=.21+.13*look
+        }
         if(mode==='lens'){lift=1.32+.18*sweep;bend=.92}
-        if(mode==='pointer'){lift=1.26+.11*sweep;bend=.54;spread=.13}
-        if(mode==='card'||mode==='chip'){lift=1.13+.39*turn;bend=.76+.32*turn}
+        if(mode==='pointer'){lift=1.26+.11*sweep;bend=.54-.17*look;spread=.16+.09*look}
+        if(mode==='card'){lift=1.13+.39*turn;bend=.76+.32*turn}
       }
+      if(!left&&page===26){lift=.74+.70*turn;bend=.78;spread=.42+.21*turn}
+      if(!left&&page===6){lift=.75+.36*pulse;bend=.68}
       arm.rotation.x=mix(arm.rotation.x,-lift)
       arm.rotation.z=mix(arm.rotation.z,s*spread)
       elbow.rotation.x=mix(elbow.rotation.x,-bend)
       leg.rotation.x=mix(leg.rotation.x,s*.14*Math.sin(beat*2))
     }
+    dot.visible=stick.visible
     if(stick.visible)aim(page,age)
   }
   update(0)

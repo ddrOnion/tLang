@@ -93,14 +93,14 @@ export function exhibit(T, index, color, root) {
       for (let j = 0; j < 6; j++) {
         book(root, x + (j - 2.5) * 0.15, 0.116, 0, [color, ink, coral, mint][(j + side + 1) % 4], 0.58 + 0.09 * (j % 3))
       }
-      label(root, side < 0 ? '近緣語言' : '候選詞條', x, 0.36, 0.202, 0.77, 0.19)
+      label(root, side < 0 ? '近緣語言' : '目標語言', x, 0.315, 0.202, 0.77, 0.155)
     }
     const token = group(root, 0, 0.5, 0.35)
     box(token, gold, 0, 0, 0, 0.32, 0.21, 0.04)
     label(token, 'Aa', 0, 0, 0.025, 0.31, 0.2, gold, ink)
     animations.push(t => {
-      token.position.x = 0.62 * Math.sin(t * 1.6)
-      token.position.y = 0.54 + 0.32 * Math.cos(t * 1.6) ** 2
+      token.position.x = -.59 * Math.cos((t-2) * Math.PI / 4)
+      token.position.y = 0.56 + 0.12 * Math.sin((t-2)*Math.PI/4)**2
     })
   } else if (index === 2) {
     box(root, wood, 0, 0.48, -0.11, 1.85, 0.96, 0.45)
@@ -134,8 +134,8 @@ export function exhibit(T, index, color, root) {
     lens.add(ring)
     box(lens, wood, 0.255, -0.255, 0, 0.081, 0.30, 0.085).rotation.z = Math.PI / 4
     animations.push(t => {
-      lens.position.x = 0.47 * Math.sin(t)
-      lens.position.y = 0.515 + 0.108 * Math.sin(2 * t)
+      lens.position.x = -.46 * Math.tanh(Math.sin(t * Math.PI / 4)*3)
+      lens.position.y = 0.52 + 0.04 * Math.sin(t * Math.PI/4)
     })
     for (const x of [-1, 1]) book(root, x, 0, 0.08, color)
   } else if (index === 4) {

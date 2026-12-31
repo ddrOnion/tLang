@@ -25,7 +25,7 @@ const article=$('article'), next=$('#next'), back=$('#back')
 const route=$('#route'), viewer=$('#viewer')
 const zone=i=>cues[i][0]
 const overview=i=>zone(i)<0
-talk.forEach(([title],i)=>route.add(new Option('P'+String(i+1).padStart(2,'0')+'  '+title,i)))
+talk.forEach(([title],i)=>route.add(new Option('P'+String(i+1)+'  '+title,i)))
 let current=0,flight=null,revealed=false,arrived=0
 const V=T.Vector3, up=new V(0,1,0)
 function pose(index){
@@ -100,7 +100,7 @@ function content(){
   route.value=current
   $('#intro').hidden=!overview(current)
   article.hidden=overview(current)
-  const label='P'+String(current+1).padStart(2,'0')+' / 29'
+  const label='P'+String(current+1)+' / 29'
   if(overview(current)){
     $('#intro small').textContent=label+'　·　80 坪虛擬實驗室'
     $('h1').textContent=current===0?'AI 時代的低資源語言研究':current===28?'AI 擴大能力，語言學深化理解':title
@@ -234,7 +234,7 @@ let slideTarget=0
 function displayPage(i){
   const file=i===25 && (i!==current || !revealed || flight)?'vote':i+1
   $('#page').src='slides/'+file+'.webp'
-  $('#page').alt='P'+(i+1)+' '+talk[i][0]
+  $('#page').alt=i===0?'AI 時代的低資源語言研究，掃描左側 QR Code 進入 https://ddronion.github.io/tLang/':'P'+(i+1)+' '+talk[i][0]
 }
 function changePage(i){
   if(!talk[i])return

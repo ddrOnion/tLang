@@ -150,7 +150,7 @@ export function laboratory(scene){
     box(group,cream,0,.99,0,2.9,.06,1.29)
     box(group,pine,0,.66,.5,2.34,.35,.14)
     box(group,brass,0,.47,.56,2.34,.03,.06)
-    sign(group,0,.67,.58,1.87,.36,pine,'#ffffff','0'+(i+1)+'   '+title)
+    sign(group,0,.67,.58,2.15,.38,pine,'#ffffff',title)
     const desk=new T.Group()
     desk.position.y=1.02
     group.add(desk)
@@ -171,21 +171,29 @@ export function laboratory(scene){
     display.add(face)
     const cursor=box(display,brass,0,-.39,.012,1.52,.045,.035)
     const duties=[null,null,'card',null,'card','card','listen','lens','pointer','stamp',
-      'lens','card','pointer','stamp','lens','card','lens','pointer','card','stamp','chip',
-      'pointer','lens','chip','pointer','pointer','card','lens','stamp']
+      'lens','card','pointer','stamp','lens','card','lens','pointer','pointer','stamp','chip',
+      'pointer','pointer','chip','pointer','pointer','card','pointer','pointer']
     let last=null,phase=i*3.7,time=0,focus=0,greet=0
     const beacon=new T.Group()
     group.add(beacon)
-    const overviewNames=['逐字稿','比詞義','對錄音','找近義','找反例','查語料','分項評量','查例句','訓練']
+    const dutiesText=['整理逐字稿','核對詞義','對齊錄音','找相近說法','找反例','查來源','分開評量','找例句','訓練模型']
     const tile=texture(384,128,c=>{
       c.fillStyle=color;c.fillRect(0,0,384,128)
       c.fillStyle='#fff';c.textAlign='center';c.font='bold 81px Microsoft JhengHei,sans-serif'
-      c.fillText(overviewNames[i],192,93,350)
+      c.fillText(title,192,93,360)
     })
     const label=new T.Sprite(new T.SpriteMaterial({map:tile,depthTest:false}))
-    label.scale.set(3.35,1.12,1)
+    label.scale.set(4.05,1.07,1)
     label.renderOrder=10
     beacon.add(label)
+    const actionMap=texture(480,112,c=>{
+      c.fillStyle='#ffd581';c.fillRect(0,0,480,112)
+      c.fillStyle='#123e3d';c.textAlign='center';c.font='bold 76px Microsoft JhengHei,sans-serif'
+      c.fillText(dutiesText[i],240,84,455)
+    })
+    const task=new T.Sprite(new T.SpriteMaterial({map:actionMap,depthTest:false}))
+    task.position.y=1.18;task.scale.set(4.05,.96,1);task.renderOrder=11
+    beacon.add(task)
     return (t,cue,age,page,revealed,flying)=>{
       const mode=duties[page]
       const key=cue?page+(revealed?100:0):0
@@ -196,7 +204,7 @@ export function laboratory(scene){
         c.fillStyle=color;c.fillRect(0,0,1024,86)
         c.textAlign='center'
         c.fillStyle='white';c.font='bold 51px Microsoft JhengHei, sans-serif'
-        c.fillText('P'+page+'   /   '+cue[1],512,61)
+        c.fillText(cue[1],512,61)
         c.fillStyle='#163f39';c.font='bold 64px Microsoft JhengHei,sans-serif'
         c.fillText(pair[0],258,191,466);c.fillText(pair[1],766,191,466)
         c.fillStyle='#bfd2c8';c.fillRect(510,106,4,125)
@@ -204,18 +212,23 @@ export function laboratory(scene){
       }
       last=key
       display.visible=!!cue
+      // Stage headers are not a two-choice result. Show an underline only on paired comparisons.
+      cursor.visible=![13,14,18,19,20,21,22,23,25,27].includes(page)
       cursor.position.x=-Math.tanh(Math.sin(age*Math.PI/4)*5)*.8
       const dt=Math.min(.1,t-time);time=t
       if(!cue || phase<4 || phase>8)phase=(phase+dt*(cue?2:1))%15
       const intro=!flying&&[1,3,29].includes(page)
       const spotlight=page===3&&i<6
-      const active=spotlight&&Math.floor(age/1.8)%6===i
-      beacon.visible=intro&&(spotlight||page===1&&i===8)
+      const active=spotlight&&Math.floor(age/2.4)%6===i
+      const welcome=page===1&&[8,0,6][Math.floor(age/3)%3]===i
+      const farewell=page===29&&[8,2,4,6][Math.floor(age/2.5)%4]===i
+      task.visible=active
+      beacon.visible=intro&&(spotlight||welcome||farewell)
       beacon.position.y=2.35+(active ? .45 : 0)
       label.material.opacity=active||page===1?1:.78
       const approach=(v,goal)=>T.MathUtils.clamp(goal,v-dt*1.9,v+dt*1.9)
       focus=approach(focus,cue?1:0)
-      greet=approach(greet,intro&&(page===29||active||page===1&&i===8)?1:0)
+      greet=approach(greet,intro&&(farewell||active||welcome)?1:0)
       person.update(t,cue,age,mode,phase,focus,greet,page)
       const field=page>=4&&page<=9
       equipment.visible=!cue||field
