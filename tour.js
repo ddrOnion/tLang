@@ -130,15 +130,24 @@ function renderNotes(notes){
     body.append(link)
   }
   document.querySelector('#prompts')?.remove()
-  if((current<13||current>16)&&current!==18&&(current<21||current>23))return
+  if((current<13||current>16)&&current!==18&&(current<21||current>24))return
   const row=document.createElement('div')
   row.id='prompts'
   row.className='controls'
-  if(current>=21&&current<=23){
-    const [intro,...cases]=current===23?notes.split(/\n\n(?=(?:原文|逐篇)｜)/):current===22?notes.split(/\n\n(?=(?:第一輪|第二輪|第三階段)｜)/):notes.split(/\n\n(?=JJ-VA-\d{3}　)/)
+  if(current>=21&&current<=24){
+    const separators=[
+      /\n\n(?=JJ-VA-\d{3}　)/,
+      /\n\n(?=(?:第一輪|第二輪|第三階段)｜)/,
+      /\n\n(?=(?:原文|逐篇)｜)/,
+      /\n\n(?=(?:四次量測|評分方法)｜)/
+    ]
+    const [intro,...cases]=notes.split(separators[current-21])
     for(const part of [intro,...cases]){
       const button=document.createElement('button')
-      button.textContent=part===intro?'講稿':current===23?(part.startsWith('原文')?'第 8 篇原文':'30 篇實測'):current===22?part.split('｜')[0]:'第 '+Number(part.slice(6,9))+' 題'
+      if(part===intro)button.textContent='講稿'
+      else if(current===21)button.textContent='第 '+Number(part.slice(6,9))+' 題'
+      else if(current===23)button.textContent=part.startsWith('原文')?'第 8 篇原文':'30 篇實測'
+      else button.textContent=part.split('｜')[0]
       button.onclick=()=>{
         body.textContent=part
         for(const other of row.children)other.setAttribute('aria-pressed',String(other===button))
