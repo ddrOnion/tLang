@@ -131,18 +131,18 @@ function renderNotes(notes){
     body.append(link)
   }
   document.querySelector('#prompts')?.remove()
-  if((current<13||current>16)&&current!==18&&current!==26&&(current<21||current>24))return
+  if((current<13||current>16)&&current!==18&&current!==26&&current!==27&&(current<21||current>24))return
   const row=document.createElement('div')
   row.id='prompts'
   row.className='controls'
-  if((current>=21&&current<=24)||current===26){
+  if((current>=21&&current<=24)||current===26||current===27){
     const separators=[
       /\n\n(?=JJ-VA-\d{3}　)/,
       /\n\n(?=(?:第一輪|第二輪|第三階段)｜)/,
       /\n\n(?=(?:原文|逐篇)｜)/,
       /\n\n(?=(?:四次量測|評分方法)｜)/
     ]
-    const separator=current===26?/\n\n(?=(?:任務定義|語料建置|模型設計|評估修正)｜)/:separators[current-21]
+    const separator=current===27?/\n\n(?=(?:標註依據|分項評量|訓練示範)｜)/:current===26?/\n\n(?=(?:任務定義|語料建置|模型設計|評估修正)｜)/:separators[current-21]
     const [intro,...cases]=notes.split(separator)
     for(const part of [intro,...cases]){
       const button=document.createElement('button')
